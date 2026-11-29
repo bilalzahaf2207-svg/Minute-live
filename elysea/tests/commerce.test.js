@@ -37,7 +37,8 @@ test('commande : panier vide refusé', async () => {
 });
 
 test('parcours démonstration : commande → paiement simulé → payée, stock décrémenté, e-mails émis', async () => {
-  const before = (await s.req('GET', '/api/product')).json.variants[0].stock;
+  const stockOf = async () => (await s.req('GET', '/api/product')).json.variants.find((v) => v.id === V).stock;
+  const before = await stockOf();
   const co = await s.req('POST', '/api/checkout', { items: [{ variantId: V, qty: 2 }], ...CUSTOMER, lang: 'fr' });
   assert.equal(co.status, 200);
   assert.equal(co.json.demo, true);
@@ -49,7 +50,7 @@ test('parcours démonstration : commande → paiement simulé → payée, stock 
   assert.equal(pay.json.order.paid, true);
   // idempotent
   await s.req('POST', '/api/checkout/demo-pay', { orderId: co.json.orderId, token: co.json.token });
-  const after = (await s.req('GET', '/api/product')).json.variants[0].stock;
+  const after = await stockOf();
   assert.equal(after, before - 2);
   const mails = s.outbox();
   assert.equal(mails.filter((m) => m.tag === 'order-confirmation').length, 1);
@@ -68,7 +69,7 @@ test('parcours démonstration : commande → paiement simulé → payée, stock 
 test('stock insuffisant : la commande est refusée (409)', async () => {
   await s.admin('POST', 'login', { password: 'test-pass' });
   const p = (await s.admin('GET', 'product')).json;
-  p.variants[0].stock = 1;
+  p.variants.find((v) => v.id === V).stock = 1;
   await s.admin('PUT', 'product', p);
   const q = await s.req('POST', '/api/cart/quote', { items: [{ variantId: V, qty: 3 }] });
   assert.equal(q.json.lines[0].qty, 1);

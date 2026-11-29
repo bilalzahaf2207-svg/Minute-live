@@ -34,11 +34,11 @@ export function roomEnvironment(renderer, intensity = 0.04) {
 export function createMirrorReflection(renderer, scene, vanity, size = 1024) {
   const mirror = vanity.parts.mirror;
   const reflector = new Reflector(mirror.geometry, {
-    textureWidth: size, textureHeight: size, color: 0xc2bcb3, clipBias: 0.003, multisample: 4
+    textureWidth: size, textureHeight: size, color: 0xc2bcb3, clipBias: 0.0008, multisample: 4
   });
   reflector.position.copy(mirror.position);
   reflector.rotation.copy(mirror.rotation);
-  reflector.rotateX(Math.PI); // Reflector regarde vers +Z local : on l'oriente comme la face inférieure
+  // même orientation que la surface du miroir (face inférieure du plateau)
   reflector.position.y -= 0.0004;
   mirror.parent.add(reflector);
   mirror.visible = false;
@@ -392,21 +392,25 @@ export function buildInterior(renderer, kind) {
   }
 
   if (kind === 'suite') {
-    // Suite parentale — taupe profond, rideaux longs, banc de lit
-    const wallMat = M.std(0xbcab98, 0.95, { map: plaster([190, 172, 152], 8, 9) });
-    scene.add(room({ width: 7, depth: 7, height: 3.1, wall: wallMat, floor: M.std(0xffffff, 0.55, { map: oakFloor({ tone: [150, 115, 84], herring: true, seed: 3 }) }), baseboard: 0xb2a08c }));
-    const b = bed({ headboard: 0x8f7660, throwColor: 0x6e4f3a, width: 2.0 }); b.position.set(1.4, 0, -2.2); scene.add(b);
-    const bench = box(1.5, 0.44, 0.42, M.phys({ color: 0xd9cbb7, roughness: 0.95, sheen: 0.8, sheenColor: new THREE.Color(0xffffff) }), 0.05); bench.position.set(1.4, 0.22, -0.68); scene.add(bench);
-    for (const z of [-2.6, -0.4]) { const c = curtain(1.3, 3.05, 0xd8c8b2, 12); c.rotation.y = Math.PI / 2; c.position.set(-3.45, 1.53, z); scene.add(c); }
-    windowLight(scene, { pos: [-3.49, 1.6, -1.5], size: [1.2, 2.5], sun: { dir: [-4, 3, 0.4], color: 0xffd9b0, intensity: 2.6 } });
-    const ns = nightstand(0x8a705a); ns.position.set(0.0, 0, -2.95); scene.add(ns);
-    scene.add(Object.assign(roundRug(1.1, 0xcdbda7), {}));
-    vanity.group.position.set(-1.1, 0.012, -1.4); vanity.group.rotation.y = 0.5;
-    vanity.setMirror(1);
+    // Suite parentale luxueuse — crème et lin, boiseries, grande baie, lumière naturelle
+    const wallMat = M.std(0xe7dfd3, 0.95, { map: plaster([232, 224, 212], 8, 5) });
+    scene.add(room({ width: 7, depth: 7, height: 3.2, wall: wallMat, floor: M.std(0xffffff, 0.5, { map: oakFloor({ tone: [184, 152, 116], seed: 3 }) }), baseboard: 0xe2d9cc, ceiling: 0xf6f2ec }));
+    const panels = wallPanels(7, 3.2, 0xddd3c5); panels.position.z = -3.5; scene.add(panels);
+    const b = bed({ headboard: 0xd8ccbb, throwColor: 0xc9b597, width: 2.0 }); b.position.set(1.75, 0, -2.45); scene.add(b);
+    const bench = box(1.6, 0.44, 0.44, M.phys({ color: 0xe6dccd, roughness: 0.95, sheen: 0.9, sheenColor: new THREE.Color(0xffffff) }), 0.06); bench.position.set(1.75, 0.22, -0.95); scene.add(bench);
+    // grande baie à gauche, voilages
+    for (const z of [-2.75, 0.15]) { const c = curtain(1.0, 3.15, 0xf1ebe1, 10); c.rotation.y = Math.PI / 2; c.position.set(-3.45, 1.58, z); scene.add(c); }
+    windowLight(scene, { pos: [-3.49, 1.65, -1.3], size: [2.2, 2.8], sun: { dir: [-4.2, 3.3, 0.6], color: 0xfff0dc, intensity: 3.1 } });
+    const ns = nightstand(0xcdbda7); ns.position.set(0.32, 0, -3.15); scene.add(ns);
+    const v = vase(0.42, 0xd9cdbb); v.position.set(-2.7, 0, -3.1); scene.add(v);
+    const rug = roundRug(0.95, 0xe3d9ca); rug.position.set(-0.3, 0, -1.75); scene.add(rug);
+    // reflet : fenêtre opposée dans l'axe du miroir
+    const fwin = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), new THREE.MeshBasicMaterial({ color: 0xfff7ec })); fwin.position.set(0.2, 1.7, 3.49); fwin.rotation.y = Math.PI; scene.add(fwin);
+    vanity.group.position.set(-0.35, 0.012, -2.25); vanity.group.rotation.y = 0.3;
+    vanity.setMirror(1); vanity.setPouf(0.55);
     acc.position.copy(vanity.group.position); acc.rotation.copy(vanity.group.rotation); scene.add(acc);
-    hemi(0xffeedd, 0x8f7a63, 0.5);
-    const lamp = new THREE.PointLight(0xffcf98, 1.2, 4, 2); lamp.position.set(-1.6, 2.2, 0.3); scene.add(lamp);
-    camera.position.set(0.9, 1.35, 2.0); camera.lookAt(-0.9, 0.7, -1.4);
+    hemi(0xfff6ea, 0xb8a68f, 0.6);
+    camera.position.set(0.9, 1.2, 1.4); camera.lookAt(-0.6, 0.72, -2.1);
   }
 
   if (kind === 'apartment') {

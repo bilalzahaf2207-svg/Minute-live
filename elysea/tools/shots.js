@@ -16,6 +16,7 @@ function studioShot(setup) {
     const cam = new THREE.PerspectiveCamera(setup.fov || 28, 1, 0.01, 30);
     if (setup.mirror) s.vanity.setMirror(setup.mirror);
     if (setup.pouf) s.vanity.setPouf(setup.pouf);
+    if (setup.explode) s.vanity.setExplode(setup.explode);
     if (setup.accessories) s.scene.add(createAccessories());
     s.vanity.group.rotation.y = setup.rotY || 0;
     cam.position.set(...setup.cam); cam.lookAt(...setup.target);
@@ -32,13 +33,15 @@ function interiorShot(kind, tweak) {
 
 const T = [0, 0.48, 0];
 export const SHOTS = {
-  'studio-front':       studioShot({ cam: [0, 0.62, 3.1], target: [0, 0.43, 0] }),
+  'studio-front':       studioShot({ cam: [0, 0.5, 3.4], target: [0, 0.4, 0], fov: 26 }),
+  'studio-side':        studioShot({ cam: [3.4, 0.5, 0], target: [0, 0.4, 0], fov: 26 }),
   'studio-threequarter':studioShot({ cam: [1.9, 1.05, 2.3], target: T }),
   'studio-top':         studioShot({ cam: [0.0, 2.9, 0.55], target: [0, 0.6, 0.02], fov: 24 }),
   'studio-mirror':      studioShot({ cam: [1.6, 1.15, 2.4], target: [0, 0.68, 0], mirror: 1, accessories: true }),
   'studio-storage':     studioShot({ cam: [0.35, 1.45, 0.75], target: [0, 0.72, -0.05], mirror: 1, accessories: true, fov: 34 }),
   'studio-pouf-out':    studioShot({ cam: [2.2, 1.05, 2.0], target: [0, 0.4, 0.2], pouf: 1 }),
-  'studio-pouf-in':     studioShot({ cam: [-1.7, 0.85, 2.4], target: [0, 0.42, 0] }),
+  'studio-pouf-in':     studioShot({ cam: [-1.7, 0.9, 2.5], target: [0, 0.42, 0] }),
+  'studio-exploded':    studioShot({ cam: [2.2, 1.35, 2.6], target: [0, 0.6, 0.1], explode: 1, mirror: 0.6 }),
   'studio-open-all':    studioShot({ cam: [2.0, 1.25, 2.3], target: [0, 0.6, 0.15], mirror: 1, pouf: 1, accessories: true }),
   'macro-fabric':       studioShot({ cam: [0.18, 0.62, 0.62], target: [0.06, 0.6, 0.3], fov: 22 }),
   'macro-seat':         studioShot({ cam: [0.25, 0.75, 1.05], target: [0, 0.44, 0.5], pouf: 1, fov: 22 }),
@@ -53,8 +56,8 @@ export const SHOTS = {
   'interior-apartment': interiorShot('apartment'),
   'interior-dressing':  interiorShot('dressing'),
   'interior-minimal':   interiorShot('minimal'),
-  'hero':               interiorShot('bedroom', (s) => { s.vanity.setMirror(1); const a = createAccessories(); a.position.copy(s.vanity.group.position); a.rotation.copy(s.vanity.group.rotation); s.scene.add(a); s.camera.position.set(-0.15, 1.12, 3.0); s.camera.lookAt(-1.72, 0.78, -0.9); }),
-  'hero-portrait':      interiorShot('bedroom', (s) => { s.vanity.setMirror(1); s.camera.fov = 46; s.camera.position.set(0.05, 1.55, 3.3); s.camera.lookAt(-0.82, 0.1, -1.15); })
+  'hero':               interiorShot('suite', (s) => { s.camera.position.set(0.85, 1.12, 1.45); s.camera.lookAt(-1.35, 0.82, -2.0); }),
+  'hero-portrait':      interiorShot('suite', (s) => { s.camera.fov = 46; s.camera.position.set(0.25, 1.5, 1.2); s.camera.lookAt(-0.35, 0.12, -2.25); })
 };
 
 window.SHOT_NAMES = Object.keys(SHOTS);

@@ -82,6 +82,20 @@ $$('[data-rail]').forEach((rail) => {
   rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
 });
 
+/* ---------------- Vues techniques (onglets) ---------------- */
+$$('[data-tech]').forEach((box) => {
+  const tabs = $$('[data-tech-tab]', box), views = $$('[data-tech-view]', box);
+  const select = (k) => {
+    tabs.forEach((t) => { const on = t.dataset.techTab === k; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', String(on)); });
+    views.forEach((v) => { const on = v.dataset.techView === k; v.hidden = !on; v.classList.toggle('is-active', on); });
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => select(t.dataset.techTab)));
+  box.querySelector('[role=tablist]')?.addEventListener('keydown', (e) => {
+    const i = tabs.findIndex((t) => t.classList.contains('is-active'));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]; select(n.dataset.techTab); n.focus(); }
+  });
+});
+
 /* ---------------- Toast ---------------- */
 const toastEl = $('[data-toast]');
 let toastTimer;

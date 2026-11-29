@@ -21,8 +21,9 @@ Node 20 ou plus. Une seule dépendance d'exécution : `three`.
 | Domaine | Contenu |
 |---|---|
 | **Pages** | Accueil (hero plein écran + parallaxe), Fiche produit, Conception (scrollytelling 3D), Matières (loupe), Inspiration (5 intérieurs), Contact + FAQ, Panier, Commande, Confirmation, Mentions légales, CGV, Confidentialité, 404 |
-| **3D** | Modèle procédural fidèle aux cotes (Ø 65 × 83 cm), tissu côtelé à rayures (cartes de couleur, relief et rugosité générées), miroir plan réel (`Reflector`), ombres douces, rotation 360°, ouverture du miroir, sortie du pouf, zoom matière. Rendu à la demande, pause hors écran, repli sans WebGL |
-| **Visuels** | 23 rendus générés depuis ce même modèle (studio, gros plans, 5 intérieurs, hero bureau + mobile) en AVIF / WebP / JPEG, 3 tailles chacun |
+| **3D** | Modèle reconstruit d'après la fiche technique et les photos du fabricant : coque en C rembourrée, tambour (bandeau, cerclage bois brun foncé, compartiment), plateau-miroir à charnières et vérin hydraulique, pouf à dossier enveloppant qui s'emboîte. Velours procédural (poil, lustre, passepoils), miroir plan réel, ombres douces. Interactions : rotation 360°, zoom matière, miroir, pouf, vues face / côté / dessus, vue éclatée étiquetée, cotes 3D. Contrôle de cohérence géométrique (`checkGeometry`) |
+| **Visuels** | Rendus générés depuis ce même modèle (studio : face, côté, dessus, trois-quarts, éclatée ; gros plans ; 5 intérieurs dont la suite parentale du hero) en AVIF / WebP / JPEG, 3 tailles chacun ; photos fournisseur pour les 13 coloris |
+| **Cotes** | Vues techniques face / côté / dessus (SVG) avec lignes de cote. Seules les cotes de la fiche fabricant sont annotées : Ø 63 cm, 77 cm, pouf 46 cm, assise 45 cm, emprise < 0,5 m². La cote de 73 cm du schéma, sans référence précisée, est mentionnée comme telle et n'est pas tracée |
 | **E-commerce** | Variantes, prix et promotions configurables, panier (tiroir + page), frais de livraison par zone, stock décrémenté au paiement, Stripe Checkout + webhook signé, mode démonstration, confirmation, e-mails client / boutique / expédition |
 | **Admin** | Tableau de bord (CA, alertes de configuration), commandes (statuts, suivi, export CSV), produit / prix / promotion / variantes / stock, photos (conversion WebP dans le navigateur), modèle 3D GLB, livraison, tous les textes FR/EN, FAQ, témoignages, messages, journal des e-mails, paramètres et pages légales |
 | **SEO / perf.** | Rendu serveur, title/description par page et par langue, canonical, hreflang, Open Graph, JSON-LD Product / BreadcrumbList / FAQPage / Organization, sitemap, robots, images AVIF/WebP + `srcset` + chargement différé, polices auto-hébergées, compression Brotli, cache immuable versionné |
@@ -45,8 +46,10 @@ Le tableau de bord de l'admin liste ces points tant qu'ils ne sont pas réglés.
 6. **Stripe** et **Resend** — variables d'environnement ci-dessous.
 7. **Photos réelles** — remplacez ou complétez les rendus (admin › Photos & 3D).
 
-Les caractéristiques fournisseur (dimensions, volume, poids, matériaux) sont présentées comme
-« communiquées par le fabricant », sans certification ni garantie. Les témoignages n'apparaissent
+Les caractéristiques (cotes, matériaux) proviennent de la fiche technique du fabricant
+(version Cream White Velvet) et sont présentées comme telles, sans certification ni garantie.
+Les anciennes données (65 × 65 × 83 cm, 0,35 m³, 35 kg, tissu côtelé) ont été retirées :
+le colisage de cette version est à confirmer auprès du fournisseur. Les témoignages n'apparaissent
 que lorsqu'un avis réel est publié dans l'admin.
 
 ---
@@ -114,7 +117,16 @@ panier, Stripe et les données structurées.
 2. Ajouter le dictionnaire dans `content/texts.json`.
 3. Les champs localisés de l'admin s'adaptent automatiquement.
 
-### Remplacer le prototype 3D par le modèle réel
+### Modèle 3D : cotes confirmées et estimées
+
+`public/js/3d/vanity-model.js` (objet `DIM`) distingue les cotes confirmées par la fiche
+(Ø 63, hauteur 77, pouf 46, assise 45) des cotes estimées sur photos (épaisseurs, bandeau,
+dossier ≈ 64 cm, assise Ø ≈ 38 cm). `checkGeometry()` vérifie les cotes confirmées et
+l'absence d'interpénétration (l'assise passe dans l'ouverture de la coque, le dossier devant
+le bandeau, course de sortie suffisante). `src/views/techdraw.js` reprend la même géométrie
+pour les vues cotées.
+
+### Remplacer le modèle 3D par le fichier du fabricant
 
 Admin › Photos & 3D › Modèle 3D (GLB). Nommez les nœuds `hinge` (charnière du plateau) et
 `pouf` pour conserver les animations.

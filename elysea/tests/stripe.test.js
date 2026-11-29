@@ -50,7 +50,8 @@ test('encodage des paramètres imbriqués façon Stripe', () => {
 });
 
 test('checkout Stripe → webhook signé → commande payée (idempotent)', async () => {
-  const stock0 = (await s.req('GET', '/api/product')).json.variants[0].stock;
+  const stockOf = async () => (await s.req('GET', '/api/product')).json.variants.find((v) => v.id === 'rayures-beige-cafe').stock;
+  const stock0 = await stockOf();
   const co = await s.req('POST', '/api/checkout', { items: [{ variantId: 'rayures-beige-cafe', qty: 1 }], ...CUSTOMER, lang: 'en' });
   assert.equal(co.status, 200);
   assert.match(co.json.redirectUrl, /^https:\/\/checkout\.stripe\.test\/cs_test_/);
@@ -73,7 +74,7 @@ test('checkout Stripe → webhook signé → commande payée (idempotent)', asyn
   const paid = s.readData('orders')[0];
   assert.equal(paid.status, 'paid');
   assert.equal(paid.payment.paymentIntent, 'pi_1');
-  assert.equal((await s.req('GET', '/api/product')).json.variants[0].stock, stock0 - 1, 'stock décrémenté une seule fois');
+  assert.equal(await stockOf(), stock0 - 1, 'stock décrémenté une seule fois');
   assert.equal(s.outbox().filter((m) => m.tag === 'order-confirmation').length, 1);
 });
 

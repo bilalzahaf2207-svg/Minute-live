@@ -60,7 +60,10 @@ function sanitizeProduct(b, cur) {
     id: str(g.id, 80), src: /^\/(img|uploads)\/[\w\-/]+$/.test(g.src) ? g.src : '', widths: (g.widths || []).map((w) => int(w, 1, 4000)).slice(0, 5),
     formats: (g.formats || []).filter((f) => ['avif', 'webp', 'jpg'].includes(f)), variant: g.variant ? str(g.variant, 60) : undefined, ratio: /^\d+\/\d+$/.test(g.ratio) ? g.ratio : '4/5', alt: loc(g.alt, 200), label: loc(g.label, 60)
   })).filter((g) => g.src && g.widths.length && g.formats.length);
-  out.dimensions = { width: int(b.dimensions?.width, 1, 1000), depth: int(b.dimensions?.depth, 1, 1000), height: int(b.dimensions?.height, 1, 1000), unit: 'cm' };
+  const dn = (v) => (v === '' || v == null ? null : Math.max(0, Math.min(1000, Math.round(Number(v) * 10) / 10)));
+  const bd = b.dimensions || {};
+  out.dimensions = { diameter: dn(bd.diameter), height: dn(bd.height), stoolWidth: dn(bd.stoolWidth), seatHeight: dn(bd.seatHeight), footprint: loc(bd.footprint, 40), otherStated: dn(bd.otherStated), unit: 'cm' };
+  out.dimensions.width = out.dimensions.diameter; out.dimensions.depth = out.dimensions.diameter;
   out.logistics = { volume: loc(b.logistics?.volume, 40), grossWeight: loc(b.logistics?.grossWeight, 40) };
   out.model3d = b.model3d && /^\/uploads\/[\w-]+\.glb$/.test(b.model3d) ? b.model3d : null;
   out.updatedAt = new Date().toISOString();

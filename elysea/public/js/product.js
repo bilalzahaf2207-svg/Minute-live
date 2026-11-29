@@ -126,7 +126,8 @@ if (root) {
   function onState(s) {
     $$('[data-act]', root).forEach((b) => {
       const k = b.dataset.act;
-      if (k in s) b.setAttribute('aria-pressed', String(!!s[k]));
+      if (b.dataset.view) b.setAttribute('aria-pressed', String(s.view === b.dataset.view));
+      else if (k in s) b.setAttribute('aria-pressed', String(!!s[k]));
       if (labels[k]) { const span = b.querySelector('span'); if (span) span.textContent = labels[k](s); b.setAttribute('aria-label', labels[k](s)); }
     });
   }
@@ -154,7 +155,7 @@ if (root) {
   $$('[data-act]', root).forEach((b) => b.addEventListener('click', () => {
     if (!api) return;
     const s = api.state;
-    ({ mirror: () => api.setMirror(!s.mirror), pouf: () => api.setPouf(!s.pouf), rotate: () => api.setRotate(!s.rotate), fabric: () => api.zoomFabric(!s.fabric), reset: () => api.reset() })[b.dataset.act]();
+    ({ mirror: () => api.setMirror(!s.mirror), pouf: () => api.setPouf(!s.pouf), rotate: () => api.setRotate(!s.rotate), fabric: () => api.zoomFabric(!s.fabric), explode: () => api.setExplode(!s.explode), dims: () => api.setDims(!s.dims), front: () => api.setView('front'), side: () => api.setView('side'), top: () => api.setView('top'), reset: () => api.reset() })[b.dataset.act]();
   }));
   // démarrage automatique sur ordinateur, à l'approche de la section
   const saveData = navigator.connection?.saveData;

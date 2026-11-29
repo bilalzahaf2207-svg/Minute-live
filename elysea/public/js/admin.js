@@ -187,7 +187,10 @@ async function viewProduct() {
       <button type="button" class="a-btn" id="add-variant">+ Ajouter une variante (coloris, modèle)</button>
     </section>
     <section class="card"><h2>Dimensions & logistique</h2>
-      <div class="row3">${field('dim.width', 'Largeur (cm)', p.dimensions.width, 'number')}${field('dim.depth', 'Profondeur (cm)', p.dimensions.depth, 'number')}${field('dim.height', 'Hauteur (cm)', p.dimensions.height, 'number')}</div>
+      <p class="hint">N’indiquez que des cotes confirmées par le fabricant : elles apparaissent sur la fiche, les vues techniques et la 3D. Laissez vide ce qui n’est pas confirmé.</p>
+      <div class="row4">${field('dim.diameter', 'Diamètre (cm)', p.dimensions.diameter, 'number', 'step="0.1"')}${field('dim.height', 'Hauteur, plateau fermé (cm)', p.dimensions.height, 'number', 'step="0.1"')}${field('dim.stoolWidth', 'Largeur du pouf (cm)', p.dimensions.stoolWidth, 'number', 'step="0.1"')}${field('dim.seatHeight', 'Hauteur d’assise (cm)', p.dimensions.seatHeight, 'number', 'step="0.1"')}</div>
+      <div class="row3">${field('dim.otherStated', 'Autre cote du schéma (cm, sans référence précisée)', p.dimensions.otherStated, 'number', 'step="0.1"')}</div>
+      ${locField('dim.footprint', 'Emprise au sol', p.dimensions.footprint)}
       ${locField('logistics.volume', 'Volume d’expédition', p.logistics?.volume)}
       ${locField('logistics.grossWeight', 'Poids brut annoncé', p.logistics?.grossWeight)}
     </section>
@@ -218,7 +221,7 @@ function collectProduct() {
   const type = E['promo.type'].value;
   p.promotion = { active: E['promo.active'].checked, type, value: type === 'amount' ? toCents(E['promo.value'].value) || 0 : parseFloat(E['promo.value'].value) || 0, label: readLoc(f, 'promo.label'), endsAt: E['promo.endsAt'].value ? new Date(E['promo.endsAt'].value).toISOString() : null };
   p.variants = p.variants.map((v, i) => ({ ...v, id: E[`v${i}.id`].value, sku: E[`v${i}.sku`].value, stock: parseInt(E[`v${i}.stock`].value, 10) || 0, priceDelta: toCents(E[`v${i}.priceDelta`].value) || 0, name: readLoc(f, `v${i}.name`), swatch: [E[`v${i}.c0`].value, E[`v${i}.c1`].value], pattern: E[`v${i}.pattern`].value, image: E[`v${i}.image`].value, active: E[`v${i}.active`].checked }));
-  p.dimensions = { width: +E['dim.width'].value, depth: +E['dim.depth'].value, height: +E['dim.height'].value, unit: 'cm' };
+  p.dimensions = { diameter: E['dim.diameter'].value, height: E['dim.height'].value, stoolWidth: E['dim.stoolWidth'].value, seatHeight: E['dim.seatHeight'].value, otherStated: E['dim.otherStated'].value, footprint: readLoc(f, 'dim.footprint'), unit: 'cm' };
   p.logistics = { volume: readLoc(f, 'logistics.volume'), grossWeight: readLoc(f, 'logistics.grossWeight') };
 }
 

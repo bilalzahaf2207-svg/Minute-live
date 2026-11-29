@@ -45,7 +45,8 @@ test('SEO : canonical, hreflang, Open Graph et données structurées Product', a
   assert.ok(offers.length >= 13, 'une offre par coloris');
   assert.ok(offers.every((o) => o.price === '590.00' && o.priceCurrency === 'EUR'));
   assert.equal(product.offers.lowPrice, 590);
-  assert.equal(product.width.value, 65);
+  assert.equal(product.width.value, 63);
+  assert.equal(product.height.value, 77);
   assert.ok(blocks.find((b) => b['@type'] === 'BreadcrumbList'));
   const contact = await s.req('GET', '/fr/contact');
   assert.match(contact.text, /"@type":"FAQPage"/);

@@ -606,3 +606,41 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
 .gallery-slide picture img[src*="/img/products/"] { object-fit: contain; background: #fff; }
 .gallery-stage:has(.gallery-slide.is-active img[src*="/img/products/"]) { background: #fff; }
 @media (max-width: 900px) { .color-rail .color-card { flex-basis: 62vw; } }
+
+/* ---------- Viewer : étiquettes, séparateurs ---------- */
+.viewer-labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.vlabel { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: .76rem; letter-spacing: .02em; padding: 6px 11px; border-radius: 999px; transition: opacity .3s; }
+.vlabel.part { background: rgba(251,248,244,.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 16px -10px rgba(0,0,0,.4); color: var(--ink); }
+.vlabel.dim { background: var(--ink); color: var(--paper); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip-sep { width: 1px; align-self: stretch; margin: 8px 4px; background: var(--line-strong); flex: none; }
+.chip-view { padding: 0 13px; }
+@media (max-width: 900px) {
+  .chip-view { width: auto; padding: 0 12px; }
+  .chip-view span { display: inline; }
+}
+
+/* ---------- Vues techniques cotées ---------- */
+.tech-section { background: var(--paper); }
+.tech-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--line); margin-bottom: 24px; }
+.tech-tab { height: 38px; padding: 0 18px; border-radius: 999px; font-size: .84rem; font-weight: 500; }
+.tech-tab.is-active { background: var(--ink); color: var(--paper); }
+.tech-views { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(16px, 3vw, 40px); }
+.tech-view { margin: 0; }
+.tech-view svg { width: 100%; height: auto; max-height: 70vh; display: block; margin: 0 auto; color: var(--ink); font-family: var(--sans); }
+.tech-view .ground { stroke: var(--line-strong); stroke-width: 1.5; }
+.tech-view .body { fill: #f3eee6; stroke: var(--ink); stroke-width: 1.4; }
+.tech-view .band { fill: #ebe4d9; stroke: var(--ink); stroke-width: 1; }
+.tech-view .wood, .tech-view .wood-ring { fill: #3b261b; stroke: #3b261b; }
+.tech-view .wood-ring { fill: none; stroke-width: 6; }
+.tech-view .stool { fill: #f8f4ee; stroke: var(--ink); stroke-width: 1.4; }
+.tech-view .seam { stroke: var(--taupe); stroke-width: 1; stroke-dasharray: 3 4; }
+.tech-view .hidden-line { fill: none; stroke: var(--taupe); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.tech-view .ghost { fill: none; stroke: var(--coffee); stroke-width: 1.2; stroke-dasharray: 5 5; opacity: .7; }
+.tech-view .dim line { stroke: var(--coffee); stroke-width: 1.3; color: var(--coffee); }
+.tech-view .dim .ext { stroke: var(--coffee); stroke-width: .8; opacity: .6; }
+.tech-view .dim text { font-size: 15px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.tech-view .dim:hover line { stroke-width: 2.2; }
+.tech-view .caption { font-size: 13px; fill: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.tech-view .note { font-size: 14px; fill: var(--muted); }
+.tech-view marker path { stroke: var(--coffee); }
+.footprint-tech .tech-views { padding: 16px; }

@@ -7,6 +7,7 @@ const { t, L, url, INTL } = require('../i18n');
 const { escapeHtml: e } = require('../http');
 const { formatMoney, variantPricing, allowedCountries, getOrder } = require('../commerce');
 const { page, picture, render, icon, priceBlock, reassurance, origin } = require('./layout');
+const { techSection } = require('./techdraw');
 
 const tx = (lang) => (k, v) => e(t(lang, k, v));
 
@@ -67,8 +68,8 @@ function productJsonLd(req, lang) {
     image: p.gallery.slice(0, 6).map((g) => `${o}${g.src}-${g.widths[g.widths.length - 1]}.jpg`),
     color: p.variants.map((v) => L(v.name, lang)).join(', '),
     material: [t(lang, 'product.materials.structureValue'), t(lang, 'product.materials.fabricValue'), t(lang, 'product.materials.paddingValue')].join(', '),
-    width: { '@type': 'QuantitativeValue', value: p.dimensions.width, unitCode: 'CMT' },
-    depth: { '@type': 'QuantitativeValue', value: p.dimensions.depth, unitCode: 'CMT' },
+    width: { '@type': 'QuantitativeValue', value: p.dimensions.diameter, unitCode: 'CMT' },
+    depth: { '@type': 'QuantitativeValue', value: p.dimensions.diameter, unitCode: 'CMT' },
     height: { '@type': 'QuantitativeValue', value: p.dimensions.height, unitCode: 'CMT' },
     offers: offers.length === 1 ? offers[0] : { '@type': 'AggregateOffer', offers, lowPrice: Math.min(...offers.map((x) => +x.price)), highPrice: Math.max(...offers.map((x) => +x.price)), priceCurrency: p.currency || 'EUR' }
   };
@@ -223,6 +224,22 @@ function home(ctx) {
   });
 }
 
+/** Cotes confirmées par la fiche fabricant (aucune valeur inventée). */
+function specItems(p, lang) {
+  const d = p.dimensions || {};
+  const rows = [
+    [d.diameter, 'product.specs.diameter', `${d.diameter} cm`],
+    [d.height, 'product.specs.height', `${d.height} cm`],
+    [d.stoolWidth, 'product.specs.stoolWidth', `${d.stoolWidth} cm`],
+    [d.seatHeight, 'product.specs.seatHeight', `${d.seatHeight} cm`],
+    [L(d.footprint, lang), 'product.specs.footprint', L(d.footprint, lang)],
+    [L(p.logistics?.volume, lang), 'product.specs.volume', L(p.logistics?.volume, lang)],
+    [L(p.logistics?.grossWeight, lang), 'product.specs.weight', L(p.logistics?.grossWeight, lang)],
+    [d.otherStated, 'product.specs.other', `${d.otherStated} cm — ${t(lang, 'product.specs.otherNote')}`]
+  ];
+  return rows.filter(([v]) => v).map(([, k, v]) => `<li><span>${e(t(lang, k))}</span><span>${e(v)}</span></li>`).join('');
+}
+
 /** Pastille de coloris (rayures, uni ou léopard). */
 function swatch(v, lang, checked) {
   const a = v.swatch?.[0] || '#cccccc', b = v.swatch?.[1] || a;
@@ -291,12 +308,7 @@ function product(ctx) {
     <details open><summary>${T('product.acc.description')}${icon('plus', 'faq-icon')}</summary><div><p>${T('product.description')}</p></div></details>
     <details><summary>${T('product.acc.specs')}${icon('plus', 'faq-icon')}</summary><div>
       <ul class="spec-list">
-        <li><span>${T('product.dimensions')}</span><span>${T('product.dimensionsValue', { w: p.dimensions.width, d: p.dimensions.depth, h: p.dimensions.height })}</span></li>
-        <li><span>${T('product.specs.diameter')}</span><span>${p.dimensions.width} cm</span></li>
-        <li><span>${T('product.specs.height')}</span><span>${p.dimensions.height} cm</span></li>
-        <li><span>${T('product.specs.parcels')}</span><span>${T('product.specs.parcelsValue')}</span></li>
-        <li><span>${T('product.specs.volume')}</span><span>${e(L(p.logistics.volume, lang))}</span></li>
-        <li><span>${T('product.specs.weight')}</span><span>${e(L(p.logistics.grossWeight, lang))}</span></li>
+${specItems(p, lang)}
       </ul><p class="fineprint">${T('product.specs.source')}</p></div></details>
     <details><summary>${T('product.acc.materials')}${icon('plus', 'faq-icon')}</summary><div>
       <ul class="spec-list">
@@ -314,7 +326,7 @@ function product(ctx) {
     <p class="lead reveal">${T('product.viewer.text')}</p>
   </div>
   <div class="container">
-    <div class="viewer" data-viewer data-model="${e(p.model3d || '')}">
+    <div class="viewer" data-viewer data-model="${e(p.model3d || '')}" data-dims='${e(JSON.stringify({ diameter: p.dimensions.diameter, height: p.dimensions.height, stoolWidth: p.dimensions.stoolWidth, seatHeight: p.dimensions.seatHeight }))}'>
       <div class="viewer-poster">${render('studio-threequarter', lang, { sizes: '(max-width: 900px) 100vw, 80vw', alt: '' })}</div>
       <canvas class="viewer-canvas" aria-label="${e(L(p.name, lang))} — 3D"></canvas>
       <div class="viewer-loading" data-viewer-loading hidden><span class="spinner"></span>${T('product.viewer.loading')}</div>
@@ -324,6 +336,13 @@ function product(ctx) {
         <button type="button" class="chip" data-act="pouf" aria-pressed="false">${icon('seat')}<span>${T('product.viewer.pouf')}</span></button>
         <button type="button" class="chip" data-act="rotate" aria-pressed="false">${icon('rotate')}<span>${T('product.viewer.rotate')}</span></button>
         <button type="button" class="chip" data-act="fabric" aria-pressed="false">${icon('zoom')}<span>${T('product.viewer.fabric')}</span></button>
+        <span class="chip-sep" aria-hidden="true"></span>
+        <button type="button" class="chip" data-act="explode" aria-pressed="false">${icon('layers')}<span>${T('product.viewer.explode')}</span></button>
+        <button type="button" class="chip" data-act="dims" aria-pressed="false">${icon('ruler')}<span>${T('product.viewer.dims')}</span></button>
+        <span class="chip-sep" aria-hidden="true"></span>
+        <button type="button" class="chip chip-view" data-act="front" data-view="front" aria-pressed="false"><span>${T('product.viewer.front')}</span></button>
+        <button type="button" class="chip chip-view" data-act="side" data-view="side" aria-pressed="false"><span>${T('product.viewer.side')}</span></button>
+        <button type="button" class="chip chip-view" data-act="top" data-view="top" aria-pressed="false"><span>${T('product.viewer.top')}</span></button>
         <button type="button" class="chip chip-icon" data-act="reset" aria-label="${T('product.viewer.reset')}">${icon('reset')}</button>
       </div>
       <p class="viewer-hint">${T('product.viewer.hint')}</p>
@@ -331,7 +350,8 @@ function product(ctx) {
     </div>
     <p class="fineprint center">${T('product.viewer.disclaimer')}</p>
   </div>
-</section>`;
+</section>
+<section class="section tech-section"><div class="container">${techSection(p.dimensions, lang)}</div></section>`;
 
   const featImgs = ['studio-mirror', 'studio-storage', 'studio-pouf-out', 'studio-top', 'macro-fabric'];
   const features = `<section class="section features">
@@ -406,22 +426,11 @@ function design(ctx) {
       <h2 class="display reveal">${T('design.footprint.title')}</h2>
       <p class="lead reveal">${T('design.footprint.text')}</p>
       <ul class="spec-list reveal">
-        <li><span>${T('product.specs.diameter')}</span><span>${p.dimensions.width} cm</span></li>
-        <li><span>${T('product.specs.height')}</span><span>${p.dimensions.height} cm</span></li>
+        ${specItems(p, lang)}
       </ul>
       <a class="btn btn-dark reveal" href="${url('product', lang)}">${T('design.cta')}</a>
     </div>
-    <figure class="footprint-diagram reveal" aria-label="${T('design.footprint.title')}">
-      <svg viewBox="0 0 400 420" role="img"><title>${T('design.footprint.title')}</title>
-        <defs><pattern id="stripes" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="var(--sand)"/><rect width="3.6" height="10" fill="var(--coffee)"/></pattern></defs>
-        <circle cx="200" cy="170" r="130" fill="url(#stripes)" opacity=".9"/>
-        <circle cx="200" cy="170" r="130" fill="none" stroke="var(--ink)" stroke-width="1"/>
-        <path d="M70 170 A130 130 0 0 0 330 170 Z" fill="none" stroke="var(--ink)" stroke-dasharray="4 5" transform="translate(0 115)" opacity=".55"/>
-        <line x1="70" y1="20" x2="330" y2="20" stroke="var(--ink)"/><line x1="70" y1="14" x2="70" y2="26" stroke="var(--ink)"/><line x1="330" y1="14" x2="330" y2="26" stroke="var(--ink)"/>
-        <text x="200" y="12" text-anchor="middle" class="svg-label">${p.dimensions.width} cm</text>
-        <text x="200" y="400" text-anchor="middle" class="svg-label svg-muted">${lang === 'fr' ? 'pouf sorti' : 'stool out'}</text>
-      </svg>
-    </figure>
+    <div class="footprint-tech reveal">${techSection(p.dimensions, lang, { id: 'cotes', heading: false })}</div>
   </div>
 </section>`;
   return page({ ...ctx, page: 'design', title: t(lang, 'meta.design.title'), description: t(lang, 'meta.design.description'), bodyClass: 'page-design', image: '/img/renders/step-open-1000.jpg', scripts: ['/js/design.js'], body });

@@ -10,8 +10,8 @@
     "en": "ELYSÉA Vanity"
   },
   "tagline": {
-    "fr": "Miroir escamotable, rangement intérieur et pouf intégré.",
-    "en": "Fold-away mirror, inner storage and built-in stool."
+    "fr": "Velours, miroir rabattable, rangement intérieur et pouf à dossier intégré.",
+    "en": "Velvet, fold-up mirror, inner storage and built-in backed stool."
   },
   "price": 59000,
   "compareAtPrice": null,
@@ -27,6 +27,23 @@
     "endsAt": null
   },
   "variants": [
+    {
+      "id": "creme",
+      "sku": "ELY-VAN-01-CR",
+      "name": {
+        "fr": "Crème blanc",
+        "en": "Cream white"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#efe9df",
+        "#efe9df"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "studio-threequarter"
+    },
     {
       "id": "rayures-beige-cafe",
       "sku": "ELY-VAN-01-BC",
@@ -77,23 +94,6 @@
       "stock": 10,
       "active": true,
       "image": "photo-rayures-terracotta"
-    },
-    {
-      "id": "creme",
-      "sku": "ELY-VAN-01-CR",
-      "name": {
-        "fr": "Crème",
-        "en": "Cream"
-      },
-      "pattern": "solid",
-      "swatch": [
-        "#efe9df",
-        "#efe9df"
-      ],
-      "priceDelta": 0,
-      "stock": 10,
-      "active": true,
-      "image": "photo-creme"
     },
     {
       "id": "gris-perle",
@@ -251,6 +251,246 @@
   ],
   "gallery": [
     {
+      "id": "studio-threequarter",
+      "src": "/img/renders/studio-threequarter",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA crème blanc, vue de trois-quarts, pouf rangé",
+        "en": "ELYSÉA vanity in cream white, three-quarter view, stool nested"
+      },
+      "label": {
+        "fr": "Vue de trois-quarts",
+        "en": "Three-quarter view"
+      }
+    },
+    {
+      "id": "studio-front",
+      "src": "/img/renders/studio-front",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA vue de face, pouf rangé",
+        "en": "ELYSÉA vanity, front view, stool nested"
+      },
+      "label": {
+        "fr": "Vue de face",
+        "en": "Front view"
+      }
+    },
+    {
+      "id": "studio-side",
+      "src": "/img/renders/studio-side",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA vue de côté",
+        "en": "ELYSÉA vanity, side view"
+      },
+      "label": {
+        "fr": "Vue latérale",
+        "en": "Side view"
+      }
+    },
+    {
+      "id": "studio-top",
+      "src": "/img/renders/studio-top",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA vue de dessus, plateau en bois fermé",
+        "en": "ELYSÉA vanity, top view, wooden top closed"
+      },
+      "label": {
+        "fr": "Vue de dessus",
+        "en": "Top view"
+      }
+    },
+    {
+      "id": "studio-mirror",
+      "src": "/img/renders/studio-mirror",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Plateau-miroir relevé sur sa charnière hydraulique",
+        "en": "Mirror top raised on its hydraulic hinge"
+      },
+      "label": {
+        "fr": "Miroir ouvert",
+        "en": "Mirror open"
+      }
+    },
+    {
+      "id": "studio-storage",
+      "src": "/img/renders/studio-storage",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Compartiment de rangement sous le plateau-miroir",
+        "en": "Storage compartment under the mirror top"
+      },
+      "label": {
+        "fr": "Rangement intérieur",
+        "en": "Inner storage"
+      }
+    },
+    {
+      "id": "studio-pouf-out",
+      "src": "/img/renders/studio-pouf-out",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Pouf à dossier sorti de la structure",
+        "en": "Backed stool pulled out of the structure"
+      },
+      "label": {
+        "fr": "Pouf sorti",
+        "en": "Stool out"
+      }
+    },
+    {
+      "id": "studio-exploded",
+      "src": "/img/renders/studio-exploded",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "variant": "creme",
+      "alt": {
+        "fr": "Vue éclatée : plateau-miroir, tambour, structure et pouf",
+        "en": "Exploded view: mirror top, drum, structure and stool"
+      },
+      "label": {
+        "fr": "Vue éclatée",
+        "en": "Exploded view"
+      }
+    },
+    {
+      "id": "macro-fabric",
+      "src": "/img/renders/macro-fabric",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "creme",
+      "alt": {
+        "fr": "Gros plan sur le velours crème blanc et son passepoil",
+        "en": "Close-up of the cream white velvet and its piping"
+      },
+      "label": {
+        "fr": "Velours",
+        "en": "Velvet"
+      }
+    },
+    {
+      "id": "interior-suite",
+      "src": "/img/renders/interior-suite",
+      "widths": [
+        800,
+        1400,
+        2400
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "16/9",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA dans une suite parentale lumineuse",
+        "en": "ELYSÉA vanity in a bright master suite"
+      },
+      "label": {
+        "fr": "Suite parentale",
+        "en": "Master suite"
+      }
+    },
+    {
       "id": "photo-rayures-cafe",
       "src": "/img/products/rayures-cafe",
       "widths": [
@@ -273,222 +513,6 @@
         "fr": "Rayures beige & café",
         "en": "Beige & coffee stripes"
       }
-    },
-    {
-      "id": "studio-threequarter",
-      "src": "/img/renders/studio-threequarter",
-      "widths": [
-        640,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "4/5",
-      "alt": {
-        "fr": "Coiffeuse ELYSÉA vue de trois-quarts, fermée",
-        "en": "ELYSÉA vanity, three-quarter view, closed"
-      },
-      "label": {
-        "fr": "Vue de trois-quarts",
-        "en": "Three-quarter view"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "studio-front",
-      "src": "/img/renders/studio-front",
-      "widths": [
-        640,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "4/5",
-      "alt": {
-        "fr": "Coiffeuse ELYSÉA vue de face",
-        "en": "ELYSÉA vanity, front view"
-      },
-      "label": {
-        "fr": "Vue de face",
-        "en": "Front view"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "studio-top",
-      "src": "/img/renders/studio-top",
-      "widths": [
-        600,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "1/1",
-      "alt": {
-        "fr": "Coiffeuse ELYSÉA vue de dessus, plateau fermé",
-        "en": "ELYSÉA vanity, top view, lid closed"
-      },
-      "label": {
-        "fr": "Vue de dessus",
-        "en": "Top view"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "studio-mirror",
-      "src": "/img/renders/studio-mirror",
-      "widths": [
-        640,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "4/5",
-      "alt": {
-        "fr": "Coiffeuse ELYSÉA, miroir ouvert",
-        "en": "ELYSÉA vanity with the mirror open"
-      },
-      "label": {
-        "fr": "Miroir ouvert",
-        "en": "Mirror open"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "studio-storage",
-      "src": "/img/renders/studio-storage",
-      "widths": [
-        640,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "4/5",
-      "alt": {
-        "fr": "Compartiment de rangement intérieur de la coiffeuse ELYSÉA",
-        "en": "Inner storage compartment of the ELYSÉA vanity"
-      },
-      "label": {
-        "fr": "Rangement intérieur",
-        "en": "Inner storage"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "studio-pouf-out",
-      "src": "/img/renders/studio-pouf-out",
-      "widths": [
-        640,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "4/5",
-      "alt": {
-        "fr": "Pouf demi-lune sorti de la coiffeuse ELYSÉA",
-        "en": "Half-moon stool pulled out of the ELYSÉA vanity"
-      },
-      "label": {
-        "fr": "Pouf sorti",
-        "en": "Stool out"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "studio-pouf-in",
-      "src": "/img/renders/studio-pouf-in",
-      "widths": [
-        640,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "4/5",
-      "alt": {
-        "fr": "Pouf intégré dans la structure de la coiffeuse ELYSÉA",
-        "en": "Stool tucked into the ELYSÉA vanity"
-      },
-      "label": {
-        "fr": "Pouf intégré",
-        "en": "Stool tucked in"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "macro-fabric",
-      "src": "/img/renders/macro-fabric",
-      "widths": [
-        600,
-        1000,
-        1600
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "1/1",
-      "alt": {
-        "fr": "Gros plan sur le tissu côtelé à rayures verticales beige et brun",
-        "en": "Close-up of the ribbed fabric with vertical beige and brown stripes"
-      },
-      "label": {
-        "fr": "Tissu côtelé",
-        "en": "Ribbed fabric"
-      },
-      "variant": "rayures-beige-cafe"
-    },
-    {
-      "id": "interior-bedroom",
-      "src": "/img/renders/interior-bedroom",
-      "widths": [
-        800,
-        1400,
-        2400
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "16/9",
-      "alt": {
-        "fr": "Coiffeuse ELYSÉA dans une chambre contemporaine",
-        "en": "ELYSÉA vanity in a contemporary bedroom"
-      },
-      "label": {
-        "fr": "En situation",
-        "en": "In situ"
-      },
-      "variant": "rayures-beige-cafe"
     },
     {
       "id": "photo-rayures-bleu-ciel",
@@ -536,29 +560,6 @@
       "label": {
         "fr": "Rayures terracotta",
         "en": "Terracotta stripes"
-      }
-    },
-    {
-      "id": "photo-creme",
-      "src": "/img/products/creme",
-      "widths": [
-        600,
-        750
-      ],
-      "formats": [
-        "avif",
-        "webp",
-        "jpg"
-      ],
-      "ratio": "3/4",
-      "variant": "creme",
-      "alt": {
-        "fr": "Coiffeuse ELYSÉA coloris crème, miroir ouvert",
-        "en": "ELYSÉA vanity in cream, mirror open"
-      },
-      "label": {
-        "fr": "Crème",
-        "en": "Cream"
       }
     },
     {
@@ -803,19 +804,27 @@
     }
   ],
   "dimensions": {
-    "width": 65,
-    "depth": 65,
-    "height": 83,
+    "diameter": 63,
+    "height": 77,
+    "stoolWidth": 46,
+    "seatHeight": 45,
+    "footprint": {
+      "fr": "< 0,5 m²",
+      "en": "< 0.5 m²"
+    },
+    "otherStated": 73,
+    "width": 63,
+    "depth": 63,
     "unit": "cm"
   },
   "logistics": {
     "volume": {
-      "fr": "0,35 m³",
-      "en": "0.35 m³"
+      "fr": "",
+      "en": ""
     },
     "grossWeight": {
-      "fr": "35 kg",
-      "en": "35 kg"
+      "fr": "",
+      "en": ""
     }
   },
   "model3d": null,
