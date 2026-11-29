@@ -21,7 +21,7 @@ export async function mountViewer(root, { onState } = {}) {
   const studio = buildStudio(renderer, { viewer: true });
   const { scene, vanity, lights } = studio;
   lights.key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
-  const acc = createAccessories(); acc.visible = false; scene.add(acc);
+  const acc = createAccessories(); acc.visible = false; vanity.parts.drum.add(acc); // suit le tambour (vue éclatée)
 
   // Modèle GLB fourni par l'admin : remplace le prototype procédural.
   const modelUrl = root.dataset.model;
@@ -83,8 +83,8 @@ export async function mountViewer(root, { onState } = {}) {
   const P = vanity.parts;
   const partLabels = [
     label(t('product.viewer.part.lid'), anchor(P.lid, 0, 0.01, 0), 'part'),
-    label(t('product.viewer.part.strut'), anchor(P.drum, -0.2, DIM.trayFloor + 0.08, -0.08), 'part'),
-    label(t('product.viewer.part.tray'), anchor(P.drum, 0.12, DIM.trayFloor + 0.03, 0.05), 'part'),
+    label(t('product.viewer.part.strut'), anchor(P.drum, -DIM.apronR - 0.2, DIM.trayFloor + 0.06, -0.05), 'part'),
+    label(t('product.viewer.part.tray'), anchor(P.drum, DIM.apronR + 0.22, DIM.apronBottom + 0.05, 0.05), 'part'),
     label(t('product.viewer.part.shell'), anchor(vanity.group, DIM.R * Math.sin(2.1), 0.3, DIM.R * Math.cos(2.1)), 'part'),
     label(t('product.viewer.part.pouf'), anchor(P.pouf, 0, DIM.backH + 0.02, DIM.R), 'part')
   ];
@@ -131,6 +131,8 @@ export async function mountViewer(root, { onState } = {}) {
     emit();
   }
   function flyTo(view, ms = 1400) {
+    // écran portrait (téléphone) : on recule pour garder le meuble entier dans le cadre
+    if (camera.aspect < 0.9 && view !== FABRIC) view = { pos: view.target.clone().add(view.pos.clone().sub(view.target).multiplyScalar(1.5)), target: view.target };
     const p0 = camera.position.clone(), t0 = controls.target.clone();
     animate(0, 1, ms, (k) => {
       const e = ease(k);

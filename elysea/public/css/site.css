@@ -644,3 +644,4 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
 .tech-view .note { font-size: 14px; fill: var(--muted); }
 .tech-view marker path { stroke: var(--coffee); }
 .footprint-tech .tech-views { padding: 16px; }
+@media (max-width: 600px) { .vlabel { font-size: .66rem; padding: 4px 8px; } }
