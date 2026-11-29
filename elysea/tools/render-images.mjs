@@ -23,7 +23,7 @@ const SIZES = {
   wide:    { w: 2400, h: 1350, widths: [800, 1400, 2400] },          // 16:9
   square:  { w: 1600, h: 1600, widths: [600, 1000, 1600] }
 };
-const FORMAT = (n) => (n.startsWith('interior') || n === 'hero' ? 'wide' : n.startsWith('macro') || n === 'studio-top' || n === 'studio-white' ? 'square' : 'default');
+const FORMAT = (n) => (n.startsWith('interior') || n === 'hero' ? 'wide' : n.startsWith('macro') || n.startsWith('color-') || n === 'studio-top' || n === 'studio-white' ? 'square' : 'default');
 const SS = +(process.env.RENDER_SS || 1); // l'accumulation assure déjà l'anticrénelage
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
@@ -46,6 +46,9 @@ page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));
 await page.goto(`http://127.0.0.1:${port}/tools/render.html`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 60000 });
+const product = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/product.json'), 'utf8'));
+const colorVariants = product.variants.filter((v) => v.id !== 'creme').map(({ id, pattern, swatch }) => ({ id, pattern, swatch }));
+await page.evaluate((v) => window.registerColorShots(v), colorVariants);
 const names = await page.evaluate(() => window.SHOT_NAMES);
 const filters = process.argv.slice(2);
 const todo = filters.length ? names.filter((n) => filters.some((f) => n.includes(f))) : names;

@@ -17,6 +17,7 @@ function studioShot(setup) {
     if (setup.mirror) s.vanity.setMirror(setup.mirror);
     if (setup.pouf) s.vanity.setPouf(setup.pouf);
     if (setup.explode) s.vanity.setExplode(setup.explode);
+    if (setup.fabric) s.vanity.setFabric(setup.fabric);
     if (setup.accessories) s.scene.add(createAccessories());
     s.vanity.group.rotation.y = setup.rotY || 0;
     cam.position.set(...setup.cam); cam.lookAt(...setup.target); cam.userData.target = setup.target;
@@ -35,7 +36,7 @@ const T = [0, 0.48, 0];
 export const SHOTS = {
   'studio-front':       studioShot({ cam: [0, 0.5, 3.4], target: [0, 0.4, 0], fov: 26 }),
   'studio-side':        studioShot({ cam: [3.4, 0.5, 0], target: [0, 0.4, 0], fov: 26 }),
-  'studio-white':       studioShot({ cam: [1.75, 1.35, 2.25], target: [0, 0.6, 0.02], mirror: 1, fov: 30, studio: { background: 0xffffff } }),
+  'studio-white':       studioShot({ cam: [1.75, 1.35, 2.25], target: [0, 0.6, 0.02], mirror: 1, fov: 30 }),
   'studio-threequarter':studioShot({ cam: [1.9, 1.05, 2.3], target: T }),
   'studio-top':         studioShot({ cam: [0.0, 2.9, 0.55], target: [0, 0.6, 0.02], fov: 24 }),
   'studio-mirror':      studioShot({ cam: [1.6, 1.15, 2.4], target: [0, 0.68, 0], mirror: 1, accessories: true }),
@@ -49,9 +50,9 @@ export const SHOTS = {
   'macro-hinge':        studioShot({ cam: [0.55, 0.98, -0.05], target: [0.05, 0.82, -0.3], mirror: 0.55, fov: 26 }),
   'macro-mirror':       studioShot({ cam: [0.45, 1.05, 0.85], target: [0, 1.0, -0.2], mirror: 1, fov: 30 }),
   'macro-wood':         studioShot({ cam: [0.12, 1.25, 0.25], target: [0, 0.68, -0.1], mirror: 1, fov: 30 }),
-  'step-open':          studioShot({ cam: [1.5, 1.2, 2.2], target: [0, 0.7, 0], mirror: 1, studio: { background: 0xe9e1d5 } }),
-  'step-organize':      studioShot({ cam: [0.5, 1.55, 1.0], target: [0, 0.7, -0.05], mirror: 1, accessories: true, studio: { background: 0xe9e1d5 } }),
-  'step-close':         studioShot({ cam: [1.6, 0.95, 2.4], target: [0, 0.42, 0], studio: { background: 0xe9e1d5 } }),
+  'step-open':          studioShot({ cam: [1.5, 1.2, 2.2], target: [0, 0.7, 0], mirror: 1 }),
+  'step-organize':      studioShot({ cam: [0.5, 1.55, 1.0], target: [0, 0.7, -0.05], mirror: 1, accessories: true }),
+  'step-close':         studioShot({ cam: [1.6, 0.95, 2.4], target: [0, 0.42, 0] }),
   'interior-bedroom':   interiorShot('bedroom'),
   'interior-suite':     interiorShot('suite'),
   'interior-apartment': interiorShot('apartment'),
@@ -62,6 +63,13 @@ export const SHOTS = {
 };
 
 window.SHOT_NAMES = Object.keys(SHOTS);
+// un plan par coloris : même caméra, même lumière, même fond que « studio-white »
+window.registerColorShots = (variants) => {
+  for (const v of variants) {
+    SHOTS[`color-${v.id}`] = studioShot({ cam: [1.75, 1.35, 2.25], target: [0, 0.6, 0.02], mirror: 1, fov: 30, fabric: { pattern: v.pattern || 'solid', colors: v.swatch } });
+  }
+  window.SHOT_NAMES = Object.keys(SHOTS);
+};
 /* ------------------------------------------------------------------ */
 /* Rendu par accumulation : N passes décalées et moyennées.            */
 /*  - décalage sous-pixel        → anticrénelage parfait              */
@@ -188,7 +196,7 @@ const KEYS = [ // [progression, position caméra, cible]
 ];
 window.renderSequenceFrame = async (i, n, w, h) => {
   if (!seq) {
-    const s = buildStudio(renderer, { background: 0xebe2d5, photo: true });
+    const s = buildStudio(renderer, { photo: true });
     const acc = createAccessories(); s.vanity.parts.drum.add(acc);
     const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 30);
     createMirrorReflection(renderer, s.scene, s.vanity, 1024);

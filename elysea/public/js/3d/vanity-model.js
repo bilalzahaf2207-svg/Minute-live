@@ -119,21 +119,21 @@ export function fabricTextures(spec = DEFAULT_FABRIC) {
       height[y * W + x] = 0.5 + v / 220 + (pile[y * W + x] - 0.5) * 0.16;
     }
     if (pattern === 'leopard') {
-      for (let k = 0; k < 46; k++) {
-        const cx = rnd() * W, cy = rnd() * Hh, r = 14 + rnd() * 16, sq = 0.7 + rnd() * 0.5, rot = rnd() * 3.14;
+      for (let k = 0; k < 64; k++) {
+        const cx = rnd() * W, cy = rnd() * Hh, r = 20 + rnd() * 22, sq = 0.7 + rnd() * 0.5, rot = rnd() * 3.14;
         const gaps = Array.from({ length: 3 }, () => rnd() * 6.28);
         const R2 = Math.ceil(r * 1.6);
         for (let dy = -R2; dy <= R2; dy++) for (let dx = -R2; dx <= R2; dx++) {
           const ux = dx * Math.cos(rot) - dy * Math.sin(rot), uy = (dx * Math.sin(rot) + dy * Math.cos(rot)) / sq;
           const d = Math.hypot(ux, uy) / r, ang = Math.atan2(uy, ux);
           const i = (((Math.floor(cy + dy) % Hh) + Hh) % Hh) * W + (((Math.floor(cx + dx) % W) + W) % W);
-          const ring = d > 0.72 && d < 1.0 + 0.12 * Math.sin(ang * 5 + k) && !gaps.some((g) => Math.abs(Math.atan2(Math.sin(ang - g), Math.cos(ang - g))) < 0.32);
-          if (ring) mix[i] = 1; else if (d < 0.7) mix[i] = Math.max(mix[i], 0.28);
+          const ring = d > 0.6 && d < 1.0 + 0.14 * Math.sin(ang * 5 + k) && !gaps.some((g) => Math.abs(Math.atan2(Math.sin(ang - g), Math.cos(ang - g))) < 0.32);
+          if (ring) mix[i] = 1; else if (d < 0.6) mix[i] = Math.max(mix[i], 0.5);
         }
       }
-      for (let k = 0; k < 120; k++) {
-        const cx = rnd() * W, cy = rnd() * Hh, r = 2.5 + rnd() * 4;
-        for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+      for (let k = 0; k < 200; k++) {
+        const cx = rnd() * W, cy = rnd() * Hh, r = 3 + rnd() * 5;
+        for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) {
           if (Math.hypot(dx, dy) > r) continue;
           mix[(((Math.floor(cy + dy) % Hh) + Hh) % Hh) * W + (((Math.floor(cx + dx) % W) + W) % W)] = 1;
         }
