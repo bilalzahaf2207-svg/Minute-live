@@ -96,6 +96,15 @@ $$('[data-tech]').forEach((box) => {
   });
 });
 
+/* ---------------- Filtre des coloris ---------------- */
+$$('[data-color-filter]').forEach((box) => {
+  const btns = $$('[data-filter]', box), tiles = $$('[data-pattern]', box);
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); });
+    tiles.forEach((tl) => { tl.hidden = b.dataset.filter !== 'all' && tl.dataset.pattern !== b.dataset.filter; if (!tl.hidden) tl.classList.add('is-in'); });
+  }));
+});
+
 /* ---------------- Toast ---------------- */
 const toastEl = $('[data-toast]');
 let toastTimer;

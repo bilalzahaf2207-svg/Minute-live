@@ -121,7 +121,8 @@ await step('admin : connexion, modification du prix, répercussion sur la fiche 
   await page.waitForFunction(() => /incorrect/.test(document.getElementById('login-err').textContent));
   await page.fill('[name=password]', 'test-pass'); await page.click('button[type=submit]');
   await page.waitForSelector('.kpis');
-  assert.match(await page.textContent('.kpis'), /639/);
+  // le chiffre d'affaires exclut les commandes de démonstration ; la commande est bien comptée
+  assert.match(await page.textContent('.kpis'), /Chiffre d'affaires 30 j0,00\s€[\s\S]*Commandes \(total\)1/);
   for (const v of ['orders', 'gallery', 'shipping', 'texts', 'faq', 'testimonials', 'messages', 'emails', 'settings']) {
     await page.goto(`${s.base}/admin#${v}`); await page.waitForSelector('.a-head h1');
   }
@@ -166,6 +167,59 @@ await step('changement de langue : FR → EN sur la page équivalente', async ()
   await page.goto(s.base + '/fr/matieres-et-finitions');
   await Promise.all([page.waitForURL('**/en/materials-and-finishes'), page.click('.header-actions a[hreflang=en]')]);
   assert.match(await page.textContent('h1'), /What you don't see, you feel\./);
+  await page.close();
+});
+
+await step('panier : modification de quantité, suppression, total recalculé', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = watch(page);
+  await page.goto(s.base + '/fr/coiffeuse-elysea?coloris=vert-sauge', { waitUntil: 'networkidle' });
+  assert.equal(await page.textContent('[data-variant-name]'), 'Vert sauge');
+  await page.click('[data-add]');
+  await page.waitForSelector('[data-drawer]:not([hidden]) .cart-line');
+  await page.goto(s.base + '/fr/coiffeuse-elysea?coloris=bordeaux', { waitUntil: 'networkidle' });
+  await page.click('[data-add]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-drawer] .cart-line').length === 2);
+  await page.goto(s.base + '/fr/panier', { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-cart-page] .cart-line');
+  assert.match(await page.textContent('[data-cart-page]'), /Vert sauge[\s\S]*Bordeaux|Bordeaux[\s\S]*Vert sauge/);
+  assert.match(await page.textContent('[data-cart-page] .totals'), /1\s180\s€/);
+  await page.click('[data-cart-page] [data-line="bordeaux"] [data-inc]');
+  await page.waitForFunction(() => /1\s770/.test(document.querySelector('[data-cart-page] .totals').textContent));
+  await page.click('[data-cart-page] [data-line="vert-sauge"] [data-remove]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-cart-page] .cart-line').length === 1);
+  assert.equal(await page.textContent('[data-cart-count]'), '2');
+  await page.click('[data-cart-page] [data-line="bordeaux"] [data-remove]');
+  await page.waitForSelector('[data-cart-page] .cart-empty');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+await step('coloris : filtres et lien vers la fiche du coloris', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(s.base + '/fr/coloris', { waitUntil: 'networkidle' });
+  const all = await page.locator('.color-tile:not([hidden])').count();
+  assert.equal(all, 13);
+  await page.click('[data-filter="stripes"]');
+  assert.equal(await page.locator('.color-tile:not([hidden])').count(), 3);
+  await page.click('[data-filter="leopard"]');
+  assert.equal(await page.locator('.color-tile:not([hidden])').count(), 1);
+  await Promise.all([page.waitForURL(/coloris=leopard/), page.click('.color-tile:not([hidden]) a')]);
+  assert.equal(await page.textContent('[data-variant-name]'), 'Léopard');
+  await page.close();
+});
+
+await step('accueil : séquence cinématique (images chargées et avancement au défilement)', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = watch(page);
+  await page.goto(s.base + '/fr/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.querySelector('[data-sequence]').scrollIntoView());
+  await page.waitForSelector('.sequence.is-ready', { timeout: 15000 });
+  const top = await page.evaluate(() => document.querySelector('[data-sequence]').offsetTop);
+  const h = await page.evaluate(() => document.querySelector('[data-sequence]').offsetHeight - innerHeight);
+  await page.evaluate((y) => scrollTo(0, y), top + h * 0.8); await page.waitForTimeout(500);
+  assert.match(await page.textContent('.seq-cap.is-active h2'), /pouf/i);
+  assert.deepEqual(errors, []);
   await page.close();
 });
 

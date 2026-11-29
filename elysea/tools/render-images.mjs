@@ -23,7 +23,7 @@ const SIZES = {
   wide:    { w: 2400, h: 1350, widths: [800, 1400, 2400] },          // 16:9
   square:  { w: 1600, h: 1600, widths: [600, 1000, 1600] }
 };
-const FORMAT = (n) => (n.startsWith('interior') || n === 'hero' ? 'wide' : n.startsWith('macro') || n === 'studio-top' ? 'square' : 'default');
+const FORMAT = (n) => (n.startsWith('interior') || n === 'hero' ? 'wide' : n.startsWith('macro') || n === 'studio-top' || n === 'studio-white' ? 'square' : 'default');
 const SS = 1.5; // suréchantillonnage (anticrénelage)
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };

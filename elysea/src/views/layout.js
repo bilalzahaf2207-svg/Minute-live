@@ -32,7 +32,7 @@ const MIME = { avif: 'image/avif', webp: 'image/webp', jpg: 'image/jpeg' };
  * <picture> responsive. img = entrée de galerie { src, widths, formats, ratio, alt }.
  * sizes : attribut sizes. eager : LCP (pas de lazy, fetchpriority haute).
  */
-function picture(img, lang, { sizes = '100vw', eager = false, cls = '', alt, imgCls = '', attrs = '' } = {}) {
+function picture(img, lang, { sizes = '100vw', eager = false, cls = '', alt, imgCls = '', attrs = '', defer = false } = {}) {
   if (!img) return '';
   const widths = img.widths || [1000];
   const formats = img.formats || ['jpg'];
@@ -41,8 +41,10 @@ function picture(img, lang, { sizes = '100vw', eager = false, cls = '', alt, img
   const [rw, rh] = String(img.ratio || '4/5').split('/').map(Number);
   const W = widths[widths.length - 1];
   const H = Math.round((W * rh) / rw);
-  const sources = formats.filter((f) => f !== fallbackFmt).map((f) => `<source type="${MIME[f]}" srcset="${srcset(f)}" sizes="${sizes}">`).join('');
-  return `<picture class="${cls}">${sources}<img class="${imgCls}" src="${img.src}-${widths[Math.min(1, widths.length - 1)]}.${fallbackFmt}" srcset="${srcset(fallbackFmt)}" sizes="${sizes}" width="${W}" height="${H}" alt="${e(alt ?? L(img.alt, lang))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}></picture>`;
+  // defer : attributs data-* hydratés par le JS quand l'image devient utile (galerie)
+  const d = defer ? 'data-' : '';
+  const sources = formats.filter((f) => f !== fallbackFmt).map((f) => `<source type="${MIME[f]}" ${d}srcset="${srcset(f)}" sizes="${sizes}">`).join('');
+  return `<picture class="${cls}">${sources}<img class="${imgCls}" ${d}src="${img.src}-${widths[Math.min(1, widths.length - 1)]}.${fallbackFmt}" ${d}srcset="${srcset(fallbackFmt)}" sizes="${sizes}" width="${W}" height="${H}" alt="${e(alt ?? L(img.alt, lang))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}></picture>`;
 }
 
 /** Visuel de rendu par identifiant (public/img/renders). */
@@ -101,14 +103,15 @@ function priceBlock(lang, { size = '' } = {}) {
 }
 
 function reassurance(lang, cls = '') {
-  const items = store.get('settings').reassurance || [];
+  const stripeOn = require('../payments').paymentMode() === 'stripe';
+  const items = (store.get('settings').reassurance || []).filter((r) => r.when !== 'stripe' || stripeOn);
   if (!items.length) return '';
   return `<ul class="reassurance ${cls}" aria-label="${e(t(lang, 'reassurance.title'))}">${items.map((r) => `<li>${icon(r.icon)}<div><strong>${e(L(r.title, lang))}</strong><span>${e(L(r.text, lang))}</span></div></li>`).join('')}</ul>`;
 }
 
 /* ------------------------------------------------------------------ */
 function header(lang, page, { transparent = false } = {}) {
-  const nav = [['product', 'nav.collection'], ['design', 'nav.design'], ['materials', 'nav.materials'], ['inspiration', 'nav.inspiration'], ['contact', 'nav.contact']];
+  const nav = [['product', 'nav.collection'], ['colors', 'nav.colors'], ['design', 'nav.design'], ['materials', 'nav.materials'], ['inspiration', 'nav.inspiration'], ['contact', 'nav.contact']];
   const links = nav.map(([p, k]) => `<a href="${url(p, lang)}"${p === page ? ' aria-current="page"' : ''}>${e(t(lang, k))}</a>`).join('');
   const langLinks = LANGS.map((l) => `<a href="${url(ROUTES[page] ? page : 'home', l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('<span aria-hidden="true">/</span>');
   return `<a class="skip" href="#main">${e(t(lang, 'nav.skip'))}</a>
@@ -145,6 +148,8 @@ function footer(lang) {
     </div>
     <div><h2 class="footer-title">${e(t(lang, 'footer.shop'))}</h2><ul>
       <li><a href="${url('product', lang)}">${e(t(lang, 'nav.collection'))}</a></li>
+      <li><a href="${url('colors', lang)}">${e(t(lang, 'nav.colors'))}</a></li>
+      <li><a href="${url('product', lang)}#dimensions">${e(t(lang, 'footer.dimensions'))}</a></li>
       <li><a href="${url('design', lang)}">${e(t(lang, 'nav.design'))}</a></li>
       <li><a href="${url('materials', lang)}">${e(t(lang, 'nav.materials'))}</a></li>
       <li><a href="${url('inspiration', lang)}">${e(t(lang, 'nav.inspiration'))}</a></li></ul></div>
@@ -217,6 +222,8 @@ ${alternates}
 <meta property="og:description" content="${e(description)}">
 <meta property="og:url" content="${o}${canonicalPath}">
 <meta property="og:image" content="${ogImage}">
+<meta property="og:image:alt" content="${e(title)}">
+<meta name="twitter:image" content="${ogImage}">
 <meta property="og:locale" content="${LOCALES[lang]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3ede4">

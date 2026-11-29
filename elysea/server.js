@@ -23,11 +23,20 @@ const THREE_DIR = path.join(config.ROOT, 'node_modules', 'three');
 
 function sitemap(req) {
   const o = origin(req);
-  const urls = i18n.INDEXABLE.map((pg) => {
+  const store = require('./src/store');
+  const p = store.get('product');
+  const settings = store.get('settings');
+  const lastmod = (p.updatedAt || new Date().toISOString()).slice(0, 10);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const legalFilled = (pg) => !['legalNotice', 'terms', 'privacy'].includes(pg) || settings.legal?.[pg]?.fr;
+  const urls = i18n.INDEXABLE.filter(legalFilled).map((pg) => {
     const alts = i18n.LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${o}${i18n.url(pg, l)}"/>`).join('');
-    return i18n.LANGS.map((l) => `<url><loc>${o}${i18n.url(pg, l)}</loc>${alts}<changefreq>${pg === 'product' ? 'weekly' : 'monthly'}</changefreq><priority>${pg === 'home' ? '1.0' : pg === 'product' ? '0.9' : '0.6'}</priority></url>`).join('');
+    return i18n.LANGS.map((l) => {
+      const imgs = pg === 'product' ? p.gallery.slice(0, 12).map((g) => `<image:image><image:loc>${o}${g.src}-${g.widths[g.widths.length - 1]}.${g.formats.includes('jpg') ? 'jpg' : g.formats[0]}</image:loc><image:title>${esc(i18n.L(g.alt, l))}</image:title></image:image>`).join('') : '';
+      return `<url><loc>${o}${i18n.url(pg, l)}</loc>${alts}<lastmod>${lastmod}</lastmod><changefreq>${pg === 'product' ? 'weekly' : 'monthly'}</changefreq><priority>${pg === 'home' ? '1.0' : pg === 'product' ? '0.9' : pg === 'colors' ? '0.8' : '0.6'}</priority>${imgs}</url>`;
+    }).join('');
   }).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`;
 }
 
 async function route(req, res) {
@@ -71,6 +80,7 @@ async function route(req, res) {
     switch (m.page) {
       case 'home': html = pages.home(ctx); break;
       case 'product': html = pages.product(ctx); break;
+      case 'colors': html = pages.colors(ctx); break;
       case 'design': html = pages.design(ctx); break;
       case 'materials': html = pages.materials(ctx); break;
       case 'inspiration': html = pages.inspiration(ctx); break;
@@ -130,6 +140,7 @@ function previewGate(req, res) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    if (config.isProd) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     if (!previewGate(req, res)) return;
     await route(req, res);
   } catch (err) {

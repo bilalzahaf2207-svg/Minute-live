@@ -142,14 +142,24 @@ function escapeHtml(s) {
 const buckets = new Map();
 function rateLimit(key, max, windowMs) {
   const now = Date.now();
-  const b = buckets.get(key) || { n: 0, t: now };
+  const b = buckets.get(key) || { n: 0, t: now, w: windowMs };
   if (now - b.t > windowMs) { b.n = 0; b.t = now; }
   b.n++;
   buckets.set(key, b);
   return b.n <= max;
 }
+// purge périodique des compteurs expirés (pas de croissance mémoire illimitée)
+setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (now - b.t > b.w) buckets.delete(k); }, 5 * 60e3).unref();
+
+/**
+ * IP du visiteur. Derrière un proxy (Render, nginx), seule la DERNIÈRE entrée de
+ * X-Forwarded-For est ajoutée par le proxy de confiance : les précédentes peuvent
+ * être forgées par le client. TRUST_PROXY=0 pour ignorer l'en-tête.
+ */
 function clientIp(req) {
-  return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  const xff = process.env.TRUST_PROXY === '0' ? '' : String(req.headers['x-forwarded-for'] || '');
+  const last = xff.split(',').map((x) => x.trim()).filter(Boolean).pop();
+  return last || req.socket.remoteAddress || '?';
 }
 
 module.exports = { MIME, send, json, redirect, readBody, readJSON, serveFile, safeJoin, fileHash, parseCookies, escapeHtml, securityHeaders, rateLimit, clientIp };

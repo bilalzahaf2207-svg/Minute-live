@@ -645,3 +645,66 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
 .tech-view marker path { stroke: var(--coffee); }
 .footprint-tech .tech-views { padding: 16px; }
 @media (max-width: 600px) { .vlabel { font-size: .66rem; padding: 4px 8px; } }
+
+/* ---------- Zones tactiles ---------- */
+.link-arrow { min-height: 44px; padding-top: 10px; }
+.logo { display: inline-flex; align-items: center; min-height: 44px; }
+.qty input { min-height: 40px; }
+
+/* ---------- Page coloris ---------- */
+.color-filters { margin: 0 auto 36px; display: flex; width: max-content; max-width: 100%; overflow-x: auto; }
+.colors-page .container { text-align: center; }
+.color-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.5vw, 32px); text-align: left; }
+.color-tile-link { display: block; height: 100%; }
+.color-tile .frame { background: #fff; }
+.color-tile .frame img { object-fit: contain; }
+.color-tile:hover .frame img { transform: scale(1.04); }
+.tile-badge { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
+.color-tile-body { display: grid; gap: 10px; padding: 18px 4px 6px; }
+.color-tile .color-name { margin: 0; }
+.color-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .86rem; }
+.color-meta .price-now { font-size: 1.35rem; }
+.color-tile .link-arrow { justify-self: start; }
+@media (max-width: 1100px) { .color-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .color-grid { grid-template-columns: minmax(0, 1fr); } }
+/* viewer mobile : commandes sur deux lignes plutôt qu'un défilement caché */
+@media (max-width: 900px) {
+  .viewer-controls { flex-wrap: wrap; justify-content: center; border-radius: 24px; overflow: visible; bottom: 12px; }
+  .chip-sep { display: none; }
+}
+/* ---------- Navigation : six entrées sur une ligne, menu compact plus tôt ---------- */
+.main-nav a { white-space: nowrap; }
+@media (max-width: 1240px) {
+  .main-nav { display: none; }
+  .menu-btn { display: inline-grid; justify-self: start; }
+  .header-inner { grid-template-columns: auto 1fr auto; }
+  .header-actions .lang-switch { display: none; }
+}
+
+/* ---------- Accueil : séquence cinématique ---------- */
+.sequence { position: relative; height: 440vh; background: #ebe2d5; }
+.sequence-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sequence-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease); }
+.sequence.is-ready .sequence-canvas { opacity: 1; }
+.sequence-captions { list-style: none; margin: 0; padding: 0; position: absolute; left: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter))); top: 50%; transform: translateY(-50%); width: min(380px, 40vw); }
+.seq-cap { position: absolute; left: 0; top: 0; transform: translateY(-50%) translateY(24px); opacity: 0; padding: clamp(22px, 2.6vw, 34px); border-radius: var(--radius-lg); transition: opacity .7s var(--ease), transform .9s var(--ease-out); pointer-events: none; }
+.seq-cap.is-active { opacity: 1; transform: translateY(-50%); }
+.seq-cap .step-num { display: block; margin-bottom: 10px; }
+.seq-cap p { margin: 0; color: var(--ink-2); line-height: 1.7; }
+.seq-static { display: none; }
+.sequence-progress { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(240px, 50vw); height: 2px; background: rgba(28,22,18,.12); border-radius: 2px; overflow: hidden; }
+.sequence-progress span { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 900px) {
+  .sequence { height: 400vh; }
+  .sequence-captions { left: 16px; right: 16px; width: auto; top: auto; bottom: 56px; transform: none; }
+  .seq-cap { top: auto; bottom: 0; transform: translateY(18px); }
+  .seq-cap.is-active { transform: none; }
+}
+/* mouvement réduit : quatre images fixes, sans défilement contraint */
+.sequence.is-static { height: auto; padding: clamp(60px, 9vw, 120px) 0; }
+.sequence.is-static .sequence-sticky { position: static; height: auto; overflow: visible; }
+.sequence.is-static .sequence-canvas, .sequence.is-static .sequence-progress { display: none; }
+.sequence.is-static .sequence-captions { position: static; transform: none; width: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; padding: 0 var(--gutter); max-width: var(--maxw); margin: 0 auto; }
+.sequence.is-static .seq-cap { position: static; opacity: 1; transform: none; }
+.sequence.is-static .seq-static { display: block; width: 100%; height: auto; margin-top: 16px; border-radius: 12px; }
+.colors-link { margin-top: 14px; font-size: .8rem; }

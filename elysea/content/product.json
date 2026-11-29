@@ -42,7 +42,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "studio-threequarter"
+      "image": "studio-white"
     },
     {
       "id": "rayures-beige-cafe",
@@ -250,6 +250,30 @@
     }
   ],
   "gallery": [
+    {
+      "id": "studio-white",
+      "src": "/img/renders/studio-white",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA crème blanc, miroir ouvert, sur fond blanc",
+        "en": "ELYSÉA vanity in cream white, mirror open, on a white background"
+      },
+      "label": {
+        "fr": "Crème blanc",
+        "en": "Cream white"
+      }
+    },
     {
       "id": "studio-threequarter",
       "src": "/img/renders/studio-threequarter",

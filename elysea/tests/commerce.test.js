@@ -36,7 +36,7 @@ test('commande : panier vide refusé', async () => {
   assert.equal(r.status, 400);
 });
 
-test('parcours démonstration : commande → paiement simulé → payée, stock décrémenté, e-mails émis', async () => {
+test('parcours démonstration : commande → paiement simulé → payée, stock réel intact, e-mails journalisés seulement', async () => {
   const stockOf = async () => (await s.req('GET', '/api/product')).json.variants.find((v) => v.id === V).stock;
   const before = await stockOf();
   const co = await s.req('POST', '/api/checkout', { items: [{ variantId: V, qty: 2 }], ...CUSTOMER, lang: 'fr' });
@@ -51,10 +51,11 @@ test('parcours démonstration : commande → paiement simulé → payée, stock 
   // idempotent
   await s.req('POST', '/api/checkout/demo-pay', { orderId: co.json.orderId, token: co.json.token });
   const after = await stockOf();
-  assert.equal(after, before - 2);
+  assert.equal(after, before, 'une commande de démonstration ne touche pas au stock réel');
   const mails = s.outbox();
   assert.equal(mails.filter((m) => m.tag === 'order-confirmation').length, 1);
   assert.ok(mails.find((m) => m.tag === 'order-confirmation' && m.to === 'client@example.com' && /ELY-/.test(m.subject)));
+  assert.ok(mails.filter((m) => /^order-/.test(m.tag)).every((m) => m.demo === true && m.provider === 'outbox'), 'jamais envoyés réellement');
   // page de confirmation : jeton requis
   const url = new URL(co.json.redirectUrl);
   assert.match((await s.req('GET', url.pathname + url.search)).text, /Votre paiement est confirmé/);
@@ -87,7 +88,9 @@ test('formulaire de contact : validation, pot de miel, enregistrement et accusé
   assert.equal(msgs.length, 1, 'le robot du pot de miel n’est pas enregistré');
   assert.equal(msgs[0].email, 'alex@example.com');
   await new Promise((r) => setTimeout(r, 100));
-  assert.ok(s.outbox().find((m) => m.tag === 'contact-ack' && m.to === 'alex@example.com'));
+  const ack = s.outbox().find((m) => m.tag === 'contact-ack' && m.to === 'alex@example.com');
+  assert.ok(ack);
+  assert.ok(!ack.html.includes('Do you ship to Belgium'), 'accusé de réception sans recopie du message (anti-relais de spam)');
 });
 
 test('l’API refuse un corps non JSON', async () => {

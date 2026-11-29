@@ -18,6 +18,7 @@ const INTL = { fr: 'fr-FR', en: 'en-GB' };
 const ROUTES = {
   home:         { fr: '/fr/', en: '/en/' },
   product:      { fr: '/fr/coiffeuse-elysea', en: '/en/elysea-vanity' },
+  colors:       { fr: '/fr/coloris', en: '/en/colours' },
   design:       { fr: '/fr/conception', en: '/en/design' },
   materials:    { fr: '/fr/matieres-et-finitions', en: '/en/materials-and-finishes' },
   inspiration:  { fr: '/fr/inspiration', en: '/en/inspiration' },
@@ -30,7 +31,7 @@ const ROUTES = {
   privacy:      { fr: '/fr/confidentialite', en: '/en/privacy' }
 };
 // pages indexables (sitemap)
-const INDEXABLE = ['home', 'product', 'design', 'materials', 'inspiration', 'contact', 'legalNotice', 'terms', 'privacy'];
+const INDEXABLE = ['home', 'product', 'colors', 'design', 'materials', 'inspiration', 'contact', 'legalNotice', 'terms', 'privacy'];
 
 const BY_PATH = new Map();
 for (const [page, m] of Object.entries(ROUTES)) for (const [lang, p] of Object.entries(m)) BY_PATH.set(p, { page, lang });

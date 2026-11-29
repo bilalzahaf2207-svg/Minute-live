@@ -98,7 +98,8 @@
       "text": {
         "fr": "Transactions chiffrées via Stripe",
         "en": "Encrypted transactions via Stripe"
-      }
+      },
+      "when": "stripe"
     },
     {
       "icon": "truck",

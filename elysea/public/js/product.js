@@ -14,8 +14,19 @@ const label = $('[data-gallery-label]');
 let index = Math.max(0, slides.findIndex((s) => s.classList.contains('is-active')));
 let currentVariant = document.querySelector('[data-buy-form] input[name=variant]:checked')?.value || '';
 const visible = () => slides.map((s, i) => i).filter((i) => !slides[i].dataset.variant || slides[i].dataset.variant === currentVariant);
+/** Charge une diapositive différée (attributs data-src / data-srcset). */
+function hydrate(k) {
+  const sl = slides[k]; if (!sl || sl.dataset.ready) return;
+  sl.querySelectorAll('[data-srcset]').forEach((el) => { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); });
+  sl.querySelectorAll('img[data-src]').forEach((el) => { el.src = el.dataset.src; el.removeAttribute('data-src'); });
+  sl.dataset.ready = '1';
+}
 function show(i, focusThumb = false) {
   index = i;
+  hydrate(i);
+  // précharge les voisines visibles pour une navigation instantanée
+  const v = visible(); const p = v.indexOf(i);
+  if (p >= 0) { hydrate(v[(p + 1) % v.length]); hydrate(v[(p - 1 + v.length) % v.length]); }
   slides.forEach((s, k) => { s.classList.toggle('is-active', k === index); s.setAttribute('aria-hidden', String(k !== index)); });
   thumbs.forEach((b, k) => { b.classList.toggle('is-active', k === index); b.setAttribute('aria-selected', String(k === index)); });
   if (label) label.textContent = thumbs[index]?.getAttribute('aria-label') || '';
@@ -31,6 +42,7 @@ function filterGallery(variantId) {
   show(own ?? v[0] ?? 0);
 }
 thumbs.forEach((b, k) => b.addEventListener('click', () => show(k)));
+addEventListener('load', () => { const v = visible(); const p = v.indexOf(index); if (p >= 0 && v.length > 1) hydrate(v[(p + 1) % v.length]); });
 $('[data-gallery-prev]')?.addEventListener('click', () => step(-1));
 $('[data-gallery-next]')?.addEventListener('click', () => step(1));
 $('.gallery-thumbs')?.addEventListener('keydown', (e) => {
@@ -49,6 +61,7 @@ const lbStage = $('[data-lightbox-stage]');
 let lbIndex = 0, lbLast = null;
 function lbShow(i) {
   lbIndex = i;
+  hydrate(i);
   const pic = slides[lbIndex].querySelector('picture').cloneNode(true);
   const img = pic.querySelector('img');
   img.sizes = '100vw'; img.loading = 'eager';

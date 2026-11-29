@@ -35,6 +35,7 @@ const T = [0, 0.48, 0];
 export const SHOTS = {
   'studio-front':       studioShot({ cam: [0, 0.5, 3.4], target: [0, 0.4, 0], fov: 26 }),
   'studio-side':        studioShot({ cam: [3.4, 0.5, 0], target: [0, 0.4, 0], fov: 26 }),
+  'studio-white':       studioShot({ cam: [1.75, 1.35, 2.25], target: [0, 0.6, 0.02], mirror: 1, fov: 30, studio: { background: 0xffffff } }),
   'studio-threequarter':studioShot({ cam: [1.9, 1.05, 2.3], target: T }),
   'studio-top':         studioShot({ cam: [0.0, 2.9, 0.55], target: [0, 0.6, 0.02], fov: 24 }),
   'studio-mirror':      studioShot({ cam: [1.6, 1.15, 2.4], target: [0, 0.68, 0], mirror: 1, accessories: true }),
@@ -86,3 +87,45 @@ window.renderShot = async (name, w, h, { ao = true } = {}) => {
   return url;
 };
 window.READY = true;
+
+/* ------------------------------------------------------------------ */
+/* Séquence cinématique de l'accueil (défilement)                      */
+/* fermée → ouverture du miroir → rangement → sortie du pouf           */
+/* ------------------------------------------------------------------ */
+let seq = null;
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const KEYS = [ // [progression, position caméra, cible]
+  [0.00, [-1.35, 0.95, 2.35], [0, 0.42, 0]],
+  [0.20, [1.25, 1.05, 2.35], [0, 0.48, 0]],
+  [0.42, [1.45, 1.35, 2.05], [0, 0.72, 0]],
+  [0.58, [0.45, 1.62, 0.98], [0, 0.68, -0.04]],
+  [0.66, [0.5, 1.55, 1.05], [0, 0.66, -0.02]],
+  [0.86, [1.85, 1.0, 2.55], [0, 0.45, 0.25]],
+  [1.00, [1.65, 0.95, 2.3], [0, 0.43, 0.25]]
+];
+window.renderSequenceFrame = async (i, n, w, h) => {
+  if (!seq) {
+    const s = buildStudio(renderer, { background: 0xebe2d5 });
+    const acc = createAccessories(); s.vanity.parts.drum.add(acc);
+    const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 30);
+    createMirrorReflection(renderer, s.scene, s.vanity, 1024);
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(s.scene, cam));
+    const gtao = new GTAOPass(s.scene, cam, w, h);
+    gtao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
+    gtao.blendIntensity = 0.85; composer.addPass(gtao); composer.addPass(new OutputPass());
+    renderer.setSize(w, h, false); composer.setSize(w, h);
+    seq = { ...s, cam, composer };
+  }
+  const p = i / (n - 1);
+  const { vanity, cam, composer } = seq;
+  vanity.setMirror(sm(0.2, 0.42, p));
+  vanity.setPouf(sm(0.68, 0.88, p));
+  let k = 0; while (k < KEYS.length - 2 && p > KEYS[k + 1][0]) k++;
+  const [p0, a0, b0] = KEYS[k], [p1, a1, b1] = KEYS[k + 1];
+  const e = sm(p0, p1, p);
+  cam.position.set(...a0.map((v, j) => v + (a1[j] - v) * e));
+  cam.lookAt(...b0.map((v, j) => v + (b1[j] - v) * e));
+  composer.render(); composer.render();
+  return canvas.toDataURL('image/png');
+};

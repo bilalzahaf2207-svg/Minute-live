@@ -87,7 +87,7 @@ function sanitizeSettings(b, cur) {
   };
   out.policies = Object.fromEntries(['delivery', 'returns', 'warranty', 'care'].map((k) => [k, loc(b.policies?.[k], 5000)]));
   out.legal = Object.fromEntries(['legalNotice', 'terms', 'privacy'].map((k) => [k, loc(b.legal?.[k], 60000)]));
-  out.reassurance = (b.reassurance || []).slice(0, 6).map((r) => ({ icon: ['lock', 'truck', 'ruler', 'chat', 'check', 'layers'].includes(r.icon) ? r.icon : 'check', title: loc(r.title, 60), text: loc(r.text, 120) }));
+  out.reassurance = (b.reassurance || []).slice(0, 6).map((r) => ({ icon: ['lock', 'truck', 'ruler', 'chat', 'check', 'layers'].includes(r.icon) ? r.icon : 'check', title: loc(r.title, 60), text: loc(r.text, 120), ...(r.when === 'stripe' ? { when: 'stripe' } : {}) }));
   out.social = { instagram: /^https:\/\//.test(b.social?.instagram) ? str(b.social.instagram, 200) : '', pinterest: /^https:\/\//.test(b.social?.pinterest) ? str(b.social.pinterest, 200) : '' };
   return out;
 }
@@ -109,7 +109,8 @@ function warnings() {
 
 function dashboard() {
   const orders = store.get('orders');
-  const paid = orders.filter((o) => o.payment.status === 'paid' && o.status !== 'refunded' && o.status !== 'cancelled');
+  // chiffre d'affaires : hors commandes de démonstration
+  const paid = orders.filter((o) => o.payment.status === 'paid' && o.payment.provider !== 'demo' && o.status !== 'refunded' && o.status !== 'cancelled');
   const since = Date.now() - 30 * 864e5;
   return {
     orders: orders.length,

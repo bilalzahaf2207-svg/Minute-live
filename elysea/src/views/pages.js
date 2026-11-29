@@ -24,6 +24,10 @@ function faqAnswer(item, lang) {
     if (!s.shipping?.configured) return t(lang, 'faq.pending');
     return s.shipping.zones.map((z) => `${L(z.name, lang)} : ${z.countries.map((c) => countryName(c, lang)).join(', ')}`).join(' · ');
   }
+  if (item.policy === 'payment') {
+    // la réponse décrit Stripe : affichée seulement quand Stripe est réellement actif
+    return require('../payments').paymentMode() === 'stripe' ? (L(item.a, lang) || t(lang, 'faq.pending')) : t(lang, 'faq.pending');
+  }
   if (item.policy) {
     const v = L(s.policies?.[item.policy], lang);
     if (v) return v;
@@ -71,6 +75,11 @@ function productJsonLd(req, lang) {
     width: { '@type': 'QuantitativeValue', value: p.dimensions.diameter, unitCode: 'CMT' },
     depth: { '@type': 'QuantitativeValue', value: p.dimensions.diameter, unitCode: 'CMT' },
     height: { '@type': 'QuantitativeValue', value: p.dimensions.height, unitCode: 'CMT' },
+    additionalProperty: [
+      p.dimensions.stoolWidth && { '@type': 'PropertyValue', name: t(lang, 'product.specs.stoolWidth'), value: p.dimensions.stoolWidth, unitCode: 'CMT' },
+      p.dimensions.seatHeight && { '@type': 'PropertyValue', name: t(lang, 'product.specs.seatHeight'), value: p.dimensions.seatHeight, unitCode: 'CMT' },
+      L(p.dimensions.footprint, lang) && { '@type': 'PropertyValue', name: t(lang, 'product.specs.footprint'), value: L(p.dimensions.footprint, lang) }
+    ].filter(Boolean),
     offers: offers.length === 1 ? offers[0] : { '@type': 'AggregateOffer', offers, lowPrice: Math.min(...offers.map((x) => +x.price)), highPrice: Math.max(...offers.map((x) => +x.price)), priceCurrency: p.currency || 'EUR' }
   };
 }
@@ -108,7 +117,21 @@ function home(ctx) {
       <a class="btn btn-ghost-light" href="${url('product', lang)}#buy">${T('home.hero.ctaBuy')}</a>
     </div>
   </div>
-  <a class="hero-scroll" href="#concept" aria-label="${T('home.hero.scroll')}"><span>${T('home.hero.scroll')}</span><i></i></a>
+  <a class="hero-scroll" href="#sequence-start" aria-label="${T('home.hero.scroll')}"><span>${T('home.hero.scroll')}</span><i></i></a>
+</section>`;
+
+  // Séquence cinématique : fermée → ouverture → rangement → assise
+  const SEQ_N = 48;
+  const caps = [['seq.1', 0, 0.2], ['seq.2', 0.2, 0.47], ['seq.3', 0.47, 0.66], ['seq.4', 0.66, 1.01]];
+  const statics = [0, 22, 30, 47];
+  const sequence = `<span id="sequence-start"></span><section class="sequence" data-sequence data-frames="${SEQ_N}" aria-label="${T('seq.label')}">
+  <div class="sequence-sticky">
+    <canvas class="sequence-canvas" aria-hidden="true"></canvas>
+    <ol class="sequence-captions">${caps.map(([k, a, b], i) => `<li class="seq-cap glass" data-cap data-from="${a}" data-to="${b}">
+      <span class="step-num">0${i + 1}</span><h2 class="title-sm">${T(`${k}.title`)}</h2><p>${T(`${k}.text`)}</p>
+      <img class="seq-static" src="/img/sequence/m-${String(statics[i]).padStart(2, '0')}.webp" alt="${T(`${k}.title`)}" width="540" height="675" loading="lazy" decoding="async"></li>`).join('')}</ol>
+    <div class="sequence-progress" aria-hidden="true"><span data-seq-bar></span></div>
+  </div>
 </section>`;
 
   const concept = `<section class="section concept" id="concept">
@@ -156,7 +179,7 @@ function home(ctx) {
   const colors = colorVariants.length > 1 ? `<section class="section colors-teaser">
   <div class="container section-head section-head-row">
     <div><p class="eyebrow reveal">${T('home.colors.eyebrow')}</p><h2 class="display reveal">${T('home.colors.title')}</h2></div>
-    <div><p class="lead reveal">${T('home.colors.text')}</p><a class="link-arrow reveal" href="${url('product', lang)}#buy">${T('home.colors.link')} ${icon('arrow')}</a></div>
+    <div><p class="lead reveal">${T('home.colors.text')}</p><a class="link-arrow reveal" href="${url('colors', lang)}">${T('home.colors.link')} ${icon('arrow')}</a></div>
   </div>
   <div class="rail color-rail" data-rail tabindex="0" aria-label="${T('home.colors.eyebrow')}">
     ${colorVariants.map((v) => { const g = prod.gallery.find((x) => x.id === v.image); return `<a class="color-card" href="${url('product', lang)}?coloris=${encodeURIComponent(v.id)}#buy"><figure class="frame frame-square">${g ? picture(g, lang, { sizes: '(max-width: 900px) 62vw, 22vw' }) : ''}</figure><span class="color-name"><span class="sw sw-${e(v.pattern || 'stripes')}" style="--a:${e(v.swatch?.[0] || '#ccc')};--b:${e(v.swatch?.[1] || v.swatch?.[0] || '#999')}" aria-hidden="true"></span>${e(L(v.name, lang))}</span></a>`; }).join('')}
@@ -217,10 +240,10 @@ function home(ctx) {
 
   return page({
     ...ctx, page: 'home', title: t(lang, 'meta.home.title'), description: t(lang, 'meta.home.description'),
-    transparentHeader: true, bodyClass: 'page-home',
+    transparentHeader: true, bodyClass: 'page-home', scripts: ['/js/sequence.js'],
     preload: `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero', [800, 1400, 2400], 'avif')}" imagesizes="100vw" media="(min-width: 721px)"><link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero-portrait', [500, 750, 1000], 'avif')}" imagesizes="100vw" media="(max-width: 720px)">`,
     jsonld: [productJsonLd(ctx.req, lang)],
-    body: hero + concept + benefits + how + colors + materials + inspiration + testi + cta
+    body: hero + sequence + concept + benefits + how + colors + materials + inspiration + testi + cta
   });
 }
 
@@ -267,7 +290,7 @@ function product(ctx) {
   const galleryHtml = `<div class="gallery" data-gallery>
   <div class="gallery-stage" data-gallery-stage>
     ${gallery.map((g, i) => `<figure class="gallery-slide${i === first ? ' is-active' : ''}" data-slide="${i}" data-variant="${e(g.variant || '')}" ${i !== first ? 'aria-hidden="true"' : ''}>
-      <button class="gallery-zoom" type="button" data-lightbox="${i}" aria-label="${T('product.zoom')} — ${e(L(g.label, lang))}">${picture(g, lang, { sizes: '(max-width: 900px) 100vw, 58vw', eager: i === first })}</button>
+      <button class="gallery-zoom" type="button" data-lightbox="${i}" aria-label="${T('product.zoom')} — ${e(L(g.label, lang))}">${picture(g, lang, { sizes: '(max-width: 900px) 100vw, 58vw', eager: i === first, defer: i !== first })}</button>
     </figure>`).join('')}
     <button class="gallery-nav prev icon-btn" type="button" data-gallery-prev aria-label="${T('product.prev')}">${icon('arrowLeft')}</button>
     <button class="gallery-nav next icon-btn" type="button" data-gallery-next aria-label="${T('product.next')}">${icon('arrow')}</button>
@@ -295,6 +318,7 @@ function product(ctx) {
     <fieldset class="variant-picker">
       <legend>${T('product.variant')} <span data-variant-name>${e(L(v0.name, lang))}</span>${variants.length > 1 ? `<small class="variant-count">${T('product.variantCount', { n: variants.length })}</small>` : ''}</legend>
       <div class="swatches">${variants.map((v) => swatch(v, lang, v.id === v0.id)).join('')}</div>
+      ${variants.length > 1 ? `<a class="link-arrow colors-link" href="${url('colors', lang)}">${T('product.allColors')} ${icon('arrow')}</a>` : ''}
     </fieldset>
     <div class="buy-row">
       <div class="qty" data-qty><button type="button" class="icon-btn" data-qty-dec aria-label="−">${icon('minus')}</button><input type="number" name="qty" value="1" min="1" max="${Math.max(1, Math.min(10, v0.stock))}" inputmode="numeric" aria-label="${T('product.quantity')}"><button type="button" class="icon-btn" data-qty-inc aria-label="+">${icon('plus')}</button></div>
@@ -332,17 +356,17 @@ ${specItems(p, lang)}
       <div class="viewer-loading" data-viewer-loading hidden><span class="spinner"></span>${T('product.viewer.loading')}</div>
       <button class="btn btn-light viewer-start" type="button" data-viewer-start>${icon('cube')} ${T('product.viewer.load')}</button>
       <div class="viewer-controls glass" role="toolbar" aria-label="3D">
-        <button type="button" class="chip" data-act="mirror" aria-pressed="false">${icon('mirror')}<span>${T('product.viewer.mirror')}</span></button>
-        <button type="button" class="chip" data-act="pouf" aria-pressed="false">${icon('seat')}<span>${T('product.viewer.pouf')}</span></button>
-        <button type="button" class="chip" data-act="rotate" aria-pressed="false">${icon('rotate')}<span>${T('product.viewer.rotate')}</span></button>
-        <button type="button" class="chip" data-act="fabric" aria-pressed="false">${icon('zoom')}<span>${T('product.viewer.fabric')}</span></button>
+        <button type="button" class="chip" data-act="mirror" aria-label="${T('product.viewer.mirror')}" aria-pressed="false">${icon('mirror')}<span>${T('product.viewer.mirror')}</span></button>
+        <button type="button" class="chip" data-act="pouf" aria-label="${T('product.viewer.pouf')}" aria-pressed="false">${icon('seat')}<span>${T('product.viewer.pouf')}</span></button>
+        <button type="button" class="chip" data-act="rotate" aria-label="${T('product.viewer.rotate')}" aria-pressed="false">${icon('rotate')}<span>${T('product.viewer.rotate')}</span></button>
+        <button type="button" class="chip" data-act="fabric" aria-label="${T('product.viewer.fabric')}" aria-pressed="false">${icon('zoom')}<span>${T('product.viewer.fabric')}</span></button>
         <span class="chip-sep" aria-hidden="true"></span>
-        <button type="button" class="chip" data-act="explode" aria-pressed="false">${icon('layers')}<span>${T('product.viewer.explode')}</span></button>
-        <button type="button" class="chip" data-act="dims" aria-pressed="false">${icon('ruler')}<span>${T('product.viewer.dims')}</span></button>
+        <button type="button" class="chip" data-act="explode" aria-label="${T('product.viewer.explode')}" aria-pressed="false">${icon('layers')}<span>${T('product.viewer.explode')}</span></button>
+        <button type="button" class="chip" data-act="dims" aria-label="${T('product.viewer.dims')}" aria-pressed="false">${icon('ruler')}<span>${T('product.viewer.dims')}</span></button>
         <span class="chip-sep" aria-hidden="true"></span>
-        <button type="button" class="chip chip-view" data-act="front" data-view="front" aria-pressed="false"><span>${T('product.viewer.front')}</span></button>
-        <button type="button" class="chip chip-view" data-act="side" data-view="side" aria-pressed="false"><span>${T('product.viewer.side')}</span></button>
-        <button type="button" class="chip chip-view" data-act="top" data-view="top" aria-pressed="false"><span>${T('product.viewer.top')}</span></button>
+        <button type="button" class="chip chip-view" data-act="front" aria-label="${T('product.viewer.front')}" data-view="front" aria-pressed="false"><span>${T('product.viewer.front')}</span></button>
+        <button type="button" class="chip chip-view" data-act="side" aria-label="${T('product.viewer.side')}" data-view="side" aria-pressed="false"><span>${T('product.viewer.side')}</span></button>
+        <button type="button" class="chip chip-view" data-act="top" aria-label="${T('product.viewer.top')}" data-view="top" aria-pressed="false"><span>${T('product.viewer.top')}</span></button>
         <button type="button" class="chip chip-icon" data-act="reset" aria-label="${T('product.viewer.reset')}">${icon('reset')}</button>
       </div>
       <p class="viewer-hint">${T('product.viewer.hint')}</p>
@@ -386,6 +410,52 @@ ${specItems(p, lang)}
     scripts: ['/js/product.js'],
     body: `<section class="product-hero"><div class="container product-grid">${galleryHtml}${buybox}</div></section>${viewer}${features}${faqHtml}${sticky}`
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* COLORIS                                                             */
+/* ------------------------------------------------------------------ */
+function colors(ctx) {
+  const { lang } = ctx; const T = tx(lang);
+  const p = store.get('product');
+  const s = store.get('settings');
+  const variants = p.variants.filter((v) => v.active !== false);
+  const groups = [['all', 'colors.filter.all'], ['solid', 'colors.filter.solid'], ['stripes', 'colors.filter.stripes'], ['leopard', 'colors.filter.leopard']]
+    .filter(([k]) => k === 'all' || variants.some((v) => (v.pattern || 'stripes') === k));
+  const card = (v) => {
+    const g = p.gallery.find((x) => x.id === v.image);
+    const pr = variantPricing(p, v);
+    const stock = v.stock <= 0 ? `<span class="stock out">${T('product.outOfStock')}</span>` : s.showLowStock && v.stock <= s.lowStockThreshold ? `<span class="stock low">${T('product.lowStock', { n: v.stock })}</span>` : `<span class="stock in">${T('product.inStock')}</span>`;
+    const href = `${url('product', lang)}?coloris=${encodeURIComponent(v.id)}#buy`;
+    return `<li class="color-tile reveal" data-pattern="${e(v.pattern || 'stripes')}">
+      <a href="${href}" class="color-tile-link">
+        <figure class="frame frame-square">${g ? picture(g, lang, { sizes: '(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw' }) : ''}
+          ${v.id === variants[0].id ? `<figcaption class="tile-badge">${T('colors.reference')}</figcaption>` : ''}</figure>
+        <div class="color-tile-body">
+          <span class="color-name"><span class="sw sw-${e(v.pattern || 'stripes')}" style="--a:${e(v.swatch?.[0] || '#ccc')};--b:${e(v.swatch?.[1] || v.swatch?.[0] || '#999')}" aria-hidden="true"></span>${e(L(v.name, lang))}</span>
+          <span class="color-meta"><span class="price-now">${formatMoney(pr.price, lang)}</span>${stock}</span>
+          <span class="link-arrow">${T('colors.choose')} ${icon('arrow')}</span>
+        </div>
+      </a></li>`;
+  };
+  const o = origin(ctx.req);
+  const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: t(lang, 'colors.title', { n: variants.length }), itemListElement: variants.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: `${L(p.name, lang)} — ${L(v.name, lang)}`, url: `${o}${url('product', lang)}?coloris=${encodeURIComponent(v.id)}` })) };
+  const body = `<section class="page-hero page-hero-center"><div class="container narrow">
+  <p class="eyebrow reveal">${T('colors.eyebrow')}</p>
+  <h1 class="display-xl reveal">${T('colors.title', { n: variants.length })}</h1>
+  <p class="lead reveal">${T('colors.text')}</p>
+</div></section>
+<section class="section colors-page" data-color-filter><div class="container">
+  <div class="tech-tabs color-filters" role="toolbar" aria-label="${T('colors.filterLabel')}">${groups.map(([k, label], i) => `<button type="button" class="tech-tab${i === 0 ? ' is-active' : ''}" data-filter="${k}" aria-pressed="${i === 0}">${T(label)}</button>`).join('')}</div>
+  <ul class="color-grid">${variants.map(card).join('')}</ul>
+  <p class="fineprint center">${T('colors.note')}</p>
+</div></section>
+<section class="section cta-band"><div class="container center">
+  <h2 class="display reveal">${T('colors.cta.title')}</h2>
+  <p class="lead reveal">${T('colors.cta.text')}</p>
+  <a class="btn btn-dark reveal" href="${url('product', lang)}#viewer">${icon('cube')} ${T('home.cta.view3d')}</a>
+</div></section>`;
+  return page({ ...ctx, page: 'colors', title: t(lang, 'meta.colors.title'), description: t(lang, 'meta.colors.description'), bodyClass: 'page-colors', image: '/img/renders/studio-threequarter-1000.jpg', jsonld: [itemList, breadcrumb(ctx.req, lang, [[t(lang, 'nav.home'), 'home'], [t(lang, 'nav.colors'), 'colors']])], body });
 }
 
 /* ------------------------------------------------------------------ */
@@ -618,7 +688,7 @@ function legal(ctx, kind) {
   const s = store.get('settings');
   const content = L(s.legal?.[kind], lang);
   const paras = content ? content.split(/\n{2,}/).map((p) => `<p>${e(p).replace(/\n/g, '<br>')}</p>`).join('') : `<p class="muted">${T('legal.pending')}</p><p><a class="link-arrow" href="${url('contact', lang)}">${T('nav.contact')} ${icon('arrow')}</a></p>`;
-  return page({ ...ctx, page: kind, title: `${t(lang, `legal.${kind}`)} | ELYSÉA`, description: t(lang, `legal.${kind}`), noindex: !content, bodyClass: 'page-legal', body: `<section class="section page-top"><div class="container narrow prose"><h1 class="display">${T(`legal.${kind}`)}</h1>${paras}</div></section>` });
+  return page({ ...ctx, page: kind, title: `${t(lang, `legal.${kind}`)} | ELYSÉA`, description: t(lang, `legal.${kind}.description`), noindex: !content, bodyClass: 'page-legal', body: `<section class="section page-top"><div class="container narrow prose"><h1 class="display">${T(`legal.${kind}`)}</h1>${paras}</div></section>` });
 }
 
 function notFound(ctx) {
@@ -626,4 +696,4 @@ function notFound(ctx) {
   return page({ ...ctx, page: 'notfound', title: `${t(lang, 'notFound.title')} | ELYSÉA`, noindex: true, body: `<section class="section page-top"><div class="container narrow center"><p class="eyebrow">404</p><h1 class="display">${T('notFound.title')}</h1><p class="lead">${T('notFound.text')}</p><a class="btn btn-dark" href="${url('home', lang)}">${T('notFound.cta')}</a></div></section>` });
 }
 
-module.exports = { home, product, design, materials, inspiration, contact, cart, checkout, confirmation, legal, notFound, faqAnswer, getOrder };
+module.exports = { home, product, colors, design, materials, inspiration, contact, cart, checkout, confirmation, legal, notFound, faqAnswer, getOrder };

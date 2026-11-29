@@ -207,7 +207,9 @@ async function markPaid(id, paymentInfo = {}) {
     x.status = 'paid';
     x.history.push({ at: new Date().toISOString(), status: 'paid', note: x.payment.provider });
   });
-  await applyStock(getOrder(id));
+  const paid = getOrder(id);
+  // une commande de démonstration ne touche jamais au stock réel
+  if (paid.payment.provider !== 'demo') await applyStock(paid);
   return getOrder(id);
 }
 

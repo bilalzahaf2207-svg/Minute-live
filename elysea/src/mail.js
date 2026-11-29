@@ -12,10 +12,12 @@ const { t, L, url } = require('./i18n');
 const { formatMoney } = require('./commerce');
 const { escapeHtml: e } = require('./http');
 
-async function deliver({ to, subject, html, text, tag }) {
-  const rec = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, at: new Date().toISOString(), to, subject, tag, provider: config.mail.provider };
+async function deliver({ to, subject, html, text, tag, demo = false }) {
+  // e-mails liés à une commande de démonstration : journalisés, jamais envoyés
+  const provider = demo ? 'outbox' : config.mail.provider;
+  const rec = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, at: new Date().toISOString(), to, subject, tag, provider, ...(demo ? { demo: true } : {}) };
   if (!to) { rec.skipped = 'no-recipient'; }
-  else if (config.mail.provider === 'resend') {
+  else if (provider === 'resend') {
     try {
       const r = await fetch(`${config.mail.resendBase}/emails`, {
         method: 'POST',
@@ -100,7 +102,7 @@ async function orderConfirmation(o) {
 ${itemsTable(o, o.lang)}<p style="font-size:13px;color:#8a7766;text-transform:uppercase;letter-spacing:.12em">${c.address}</p><p>${addressBlock(o)}</p>${button(orderLink(o), c.view)}`;
   const subject = c.confirmSubject(o.id);
   const text = `${subject}\n\n${o.items.map((i) => `${i.name} — ${i.variantName} × ${i.qty}`).join('\n')}\n${t(o.lang, 'cart.total')}: ${formatMoney(o.total, o.lang, o.currency)}\n\n${orderLink(o)}`;
-  return deliver({ to: o.customer.email, subject, html: layout(o.lang, subject, inner), text, tag: 'order-confirmation' });
+  return deliver({ to: o.customer.email, subject, html: layout(o.lang, subject, inner), text, tag: 'order-confirmation', demo: o.payment.provider === 'demo' });
 }
 
 async function orderAdminNotification(o) {
@@ -108,7 +110,7 @@ async function orderAdminNotification(o) {
   const to = s.orderNotificationEmail || s.contactEmail;
   const subject = COPY.fr.adminSubject(o.id, formatMoney(o.total, 'fr', o.currency));
   const inner = `<p><strong>${e(o.customer.firstName)} ${e(o.customer.lastName)}</strong> — ${e(o.customer.email)} — ${e(o.customer.phone)}</p>${itemsTable(o, 'fr')}<p>${addressBlock(o)}</p>${o.shippingAddress.notes ? `<p><em>${e(o.shippingAddress.notes)}</em></p>` : ''}${button(`${siteUrl()}/admin#orders/${o.id}`, 'Ouvrir dans l’admin')}`;
-  return deliver({ to, subject, html: layout('fr', subject, inner), text: subject, tag: 'order-admin' });
+  return deliver({ to, subject, html: layout('fr', subject, inner), text: subject, tag: 'order-admin', demo: o.payment.provider === 'demo' });
 }
 
 async function orderShipped(o) {
@@ -127,7 +129,9 @@ async function contactMessage(msg) {
   await deliver({ to: s.contactEmail, subject, html: layout('fr', subject, inner), text: `${msg.name} <${msg.email}>\n\n${msg.message}`, tag: 'contact-admin' });
   const c = COPY[msg.lang] || COPY.fr;
   const ackSubject = c.contactSubject(msg.subject);
-  return deliver({ to: msg.email, subject: ackSubject, html: layout(msg.lang, ackSubject, `<p>${c.contactAck(e(msg.name))}</p><blockquote style="margin:20px 0;padding-left:16px;border-left:2px solid #eadfd2;color:#5d4e43;white-space:pre-wrap">${e(msg.message)}</blockquote>`), text: ackSubject, tag: 'contact-ack' });
+  // volontairement sans le contenu du message : l'adresse est saisie librement,
+  // recopier le texte ferait de la boutique un relais de spam
+  return deliver({ to: msg.email, subject: ackSubject, html: layout(msg.lang, ackSubject, `<p>${c.contactAck(e(String(msg.name).slice(0, 60)))}</p>`), text: ackSubject, tag: 'contact-ack' });
 }
 
 module.exports = { deliver, listOutbox, orderConfirmation, orderAdminNotification, orderShipped, contactMessage, layout, siteUrl };

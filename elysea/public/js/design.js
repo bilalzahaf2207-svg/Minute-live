@@ -36,6 +36,8 @@ onScroll();
 
 async function boot() {
   if (reduced) return;
+  // appareils modestes ou économie de données : images fixes plutôt que 3D
+  if (navigator.connection?.saveData || (navigator.deviceMemory && navigator.deviceMemory < 4)) return;
   const { webglAvailable } = await import('./3d/viewer.js');
   if (!webglAvailable()) return;
   const THREE = await import('three');

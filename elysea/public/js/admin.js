@@ -351,15 +351,16 @@ async function viewTexts() {
 /* ------------------------------------------------------------------ */
 const CATS = { product: 'Le produit', dimensions: 'Dimensions', delivery: 'Livraison', returns: 'Retours', warranty: 'Garantie', care: 'Entretien du tissu', order: 'Commande et paiement' };
 const POLICY = { delivery: 'conditions de livraison', zones: 'zones de livraison', returns: 'conditions de retour', warranty: 'garantie', care: 'conseils d’entretien' };
+const POLICY_EDITABLE = { payment: 'Affichée uniquement quand Stripe est actif (sinon message d’attente).' };
 async function viewFaq() {
   const list = await api('GET', 'faq');
   const row = (f, i) => `<fieldset class="variant"><legend>Question ${i + 1}</legend>
     <div class="row4"><label class="a-field"><span class="a-label">Catégorie</span><select name="f${i}.cat">${Object.entries(CATS).map(([k, l]) => `<option value="${k}" ${k === f.category ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <div class="a-field"><button type="button" class="a-btn small" data-up="${i}">↑</button> <button type="button" class="a-btn small" data-down="${i}">↓</button> <button type="button" class="a-btn small danger" data-del="${i}">Supprimer</button></div></div>
     ${locField(`f${i}.q`, 'Question', f.q)}
-    ${f.policy ? `<p class="hint">Réponse automatique : reprend les ${esc(POLICY[f.policy] || f.policy)} définies dans Paramètres / Livraison (message d’attente si vide).</p>` : locField(`f${i}.a`, 'Réponse', f.a, { area: true })}</fieldset>`;
+    ${POLICY_EDITABLE[f.policy] ? `<p class="hint">${POLICY_EDITABLE[f.policy]}</p>${locField(`f${i}.a`, 'Réponse', f.a, { area: true })}` : f.policy ? `<p class="hint">Réponse automatique : reprend les ${esc(POLICY[f.policy] || f.policy)} définies dans Paramètres / Livraison (message d’attente si vide).</p>` : locField(`f${i}.a`, 'Réponse', f.a, { area: true })}</fieldset>`;
   shell('faq', `${head('FAQ', '<button class="a-btn primary" id="save">Enregistrer</button>')}<form id="ff" class="stack"><section class="card"><div id="list">${list.map(row).join('')}</div><button type="button" class="a-btn" id="add">+ Ajouter une question</button></section></form>`);
-  const collect = () => { const f = $('#ff'); list.forEach((x, i) => { x.category = f.elements[`f${i}.cat`].value; x.q = readLoc(f, `f${i}.q`); if (!x.policy) x.a = readLoc(f, `f${i}.a`); }); };
+  const collect = () => { const f = $('#ff'); list.forEach((x, i) => { x.category = f.elements[`f${i}.cat`].value; x.q = readLoc(f, `f${i}.q`); if (!x.policy || POLICY_EDITABLE[x.policy]) x.a = readLoc(f, `f${i}.a`); }); };
   const redraw = () => { $('#list').innerHTML = list.map(row).join(''); bind(); };
   const bind = () => {
     $$('[data-del]').forEach((b) => (b.onclick = () => { collect(); list.splice(+b.dataset.del, 1); redraw(); }));

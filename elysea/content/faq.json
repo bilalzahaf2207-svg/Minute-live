@@ -122,7 +122,8 @@
     "a": {
       "fr": "Le paiement s'effectue en ligne de manière sécurisée via Stripe. Les moyens proposés (carte bancaire et autres selon votre pays) s'affichent sur la page de paiement.",
       "en": "Payment is made securely online via Stripe. Available methods (card and others depending on your country) are shown on the payment page."
-    }
+    },
+    "policy": "payment"
   },
   {
     "id": "q-assembly",
