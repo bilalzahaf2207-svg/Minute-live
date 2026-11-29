@@ -11,7 +11,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public/img/sequence'); const TMP = path.join(ROOT, '.render-tmp');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
-const N = +(process.argv[2] || 48), W = 1200, H = 1500;
+const N = +(process.argv[2] || 48), START = +(process.argv[3] || 0), W = 1200, H = 1500; // reprise possible : node tools/render-sequence.mjs 48 20
 const srv = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const f = u.startsWith('/vendor/three/') ? path.join(ROOT, 'node_modules/three', u.slice(14)) : u.startsWith('/tools/') ? path.join(ROOT, u) : path.join(ROOT, 'public', u);
@@ -22,7 +22,7 @@ await new Promise((r) => srv.listen(0, r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage(); p.on('pageerror', (e) => console.error(e.message));
 await p.goto(`http://127.0.0.1:${srv.address().port}/tools/render.html`); await p.waitForFunction(() => window.READY);
-for (let i = 0; i < N; i++) {
+for (let i = START; i < N; i++) {
   const url = await p.evaluate(([i, n, w, h]) => window.renderSequenceFrame(i, n, w, h), [i, N, W, H]);
   const png = path.join(TMP, `seq-${i}.png`); fs.writeFileSync(png, Buffer.from(url.split(',')[1], 'base64'));
   const id = String(i).padStart(2, '0');
