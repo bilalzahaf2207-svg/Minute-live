@@ -43,6 +43,7 @@ async function route(req, res) {
 
   if (p === '/') { res.setHeader('Vary', 'Accept-Language'); return redirect(res, i18n.url('home', i18n.detect(req))); }
   if (/^\/(fr|en)$/.test(p)) return redirect(res, `${p}/`, 301);
+  if (p === '/robots.txt' && process.env.NOINDEX === '1') return send(req, res, 200, 'User-agent: *\nDisallow: /\n', 'text/plain; charset=utf-8');
   if (p === '/robots.txt') return send(req, res, 200, `User-agent: *\nDisallow: /admin\nDisallow: /api/\n${i18n.LANGS.map((l) => `Disallow: ${i18n.url('cart', l)}\nDisallow: ${i18n.url('checkout', l)}`).join('\n')}\nSitemap: ${origin(req)}/sitemap.xml\n`, 'text/plain; charset=utf-8');
   if (p === '/sitemap.xml') return send(req, res, 200, sitemap(req), 'application/xml; charset=utf-8', { 'Cache-Control': 'public, max-age=3600' });
 
@@ -111,6 +112,8 @@ async function route(req, res) {
  */
 function previewGate(req, res) {
   const pw = process.env.PREVIEW_PASSWORD;
+  // NOINDEX=1 : site accessible sans mot de passe mais exclu des moteurs de recherche
+  if (process.env.NOINDEX === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (!pw) return true;
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const p = req.url.split('?')[0];
