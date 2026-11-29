@@ -709,3 +709,76 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
 .sequence.is-static .seq-static { display: block; width: 100%; height: auto; margin-top: 16px; border-radius: 12px; }
 .colors-link { margin-top: 14px; font-size: .8rem; }
 
+
+/* ==========================================================================
+   Direction artistique « atelier » — hero galerie (image claire, texte encre)
+   ========================================================================== */
+.site-header.is-transparent.is-on-light:not(.is-scrolled) { color: var(--ink); }
+.site-header.is-transparent.is-on-light:not(.is-scrolled) .cart-count { background: var(--ink); color: var(--paper); }
+.site-header.is-transparent.is-on-light:not(.is-scrolled) .icon-btn:hover { background: rgba(28,22,18,.06); }
+
+.hero-atelier { color: var(--ink); align-items: stretch; }
+.hero-atelier .hero-media img { animation: heroReveal 2.4s var(--ease-out) both; }
+@keyframes heroReveal { from { transform: scale(1.06); filter: brightness(1.08) saturate(.9); } to { transform: none; filter: none; } }
+.hero-atelier .hero-veil { background:
+  linear-gradient(90deg, rgba(247,243,237,0) 42%, rgba(247,243,237,.38) 72%, rgba(247,243,237,.55) 100%),
+  linear-gradient(180deg, rgba(247,243,237,.45) 0%, rgba(247,243,237,0) 18%, rgba(247,243,237,0) 82%, rgba(247,243,237,.6) 100%); }
+.hero-atelier .hero-content { display: flex; justify-content: flex-end; align-items: center; padding-top: var(--header-h); padding-bottom: 40px; }
+.hero-panel { width: min(500px, 42%); }
+.hero-atelier .eyebrow { color: var(--muted); }
+.hero-atelier .hero-title { color: var(--ink); font-size: clamp(3rem, 6.4vw, 6.6rem); letter-spacing: .22em; margin-right: -.22em; font-weight: 300; }
+.hero-atelier .hero-slogan { color: var(--ink-2); font-size: clamp(1.25rem, 1.9vw, 1.75rem); margin: 18px 0 30px; }
+.hero-offer { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 16px 0; margin: 0 0 26px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.hero-offer-label { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.price-hero { margin: 0; }
+.price-hero .price-now { font-family: var(--serif); font-size: clamp(1.8rem, 2.4vw, 2.3rem); font-weight: 400; letter-spacing: .02em; }
+.hero-atelier .hero-scroll { color: var(--muted); }
+.hero-atelier .hero-scroll i { background: linear-gradient(var(--taupe), transparent); }
+
+@media (max-width: 720px) {
+  .hero-atelier .hero-content { align-items: flex-start; padding-top: calc(var(--header-h) + 8px); }
+  .hero-panel { width: 100%; }
+  .hero-atelier .hero-veil { background: linear-gradient(180deg, rgba(247,243,237,.86) 0%, rgba(247,243,237,.7) 30%, rgba(247,243,237,0) 52%); }
+  .hero-atelier .hero-title { font-size: clamp(2.6rem, 13vw, 3.6rem); }
+  .hero-atelier .hero-slogan { margin: 8px 0 14px; font-size: 1.15rem; }
+  .hero-offer { padding: 10px 0; margin-bottom: 14px; }
+  .hero-atelier .hero-ctas { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .hero-offer-label { letter-spacing: .1em; font-size: .68rem; }
+  .hero-atelier .hero-ctas .btn { padding-left: 12px; padding-right: 12px; font-size: .9rem; }
+  .hero-atelier .hero-ctas .btn { flex: 1 1 0; }
+  .hero-atelier .hero-ctas .btn-outline { background: rgba(247,243,237,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-atelier .hero-media img { animation: none; } }
+
+/* Monogramme — vue de dessus du meuble : tambour ouvert, pouf, miroir */
+.logo { gap: .55em; }
+.logo .brand-mark { width: 1.35em; height: 1.35em; flex: none; margin-right: -.1em; }
+.site-footer .logo .brand-mark { width: 1.6em; height: 1.6em; }
+
+/* Fiche produit — ce que réunit la pièce */
+.included { margin: 26px 0 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)); }
+.included-title { margin: 0 0 12px; font-family: var(--serif); font-size: 1.2rem; }
+.included ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.included li { display: flex; align-items: center; gap: 12px; font-size: .92rem; color: var(--ink-2); }
+.included li svg { width: 22px; height: 22px; flex: none; color: var(--coffee); }
+
+/* Accueil — rythme éditorial : manifeste, chapitres numérotés, section noir doux */
+.manifesto { padding: clamp(90px, 14vw, 180px) 0; }
+.manifesto-mark .icon { width: 44px; height: 44px; margin: 0 auto 34px; color: var(--taupe); stroke-width: 1; }
+.manifesto-text { font-family: var(--serif); font-weight: 300; font-size: clamp(1.7rem, 3.6vw, 3.1rem); line-height: 1.22; letter-spacing: -.005em; margin: 0 auto; max-width: 26ch; color: var(--ink); text-wrap: balance; }
+.manifesto-sign { margin: 34px 0 0; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+
+.page-home main { counter-reset: chapter; }
+.page-home .chapter { counter-increment: chapter; }
+.page-home .chapter .eyebrow:first-child::before { content: counter(chapter, decimal-leading-zero); display: inline-block; margin-right: 14px; padding-right: 14px; border-right: 1px solid currentColor; font-variant-numeric: tabular-nums; }
+
+.section-dark { background: #1d1814; color: #efe7dc; }
+.section-dark .display, .section-dark .title, .section-dark h2, .section-dark h3 { color: #f5efe6; }
+.section-dark .eyebrow { color: #b6a796; }
+.section-dark .lead, .section-dark p { color: rgba(239,231,220,.78); }
+.section-dark .spec-list li { border-color: rgba(239,231,220,.14); }
+.section-dark .spec-list li span:first-child { color: #b6a796; }
+.section-dark .spec-list li span:last-child { color: #f5efe6; }
+.section-dark .link-arrow { color: #f5efe6; }
+.section-dark .frame { box-shadow: 0 40px 80px -40px rgba(0,0,0,.6); }
+.section-dark + .section { border-top: 0; }

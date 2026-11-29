@@ -48,6 +48,19 @@ du code source.
 | Disque persistant (offre Render payante) | Sur l'offre gratuite, commandes et réglages sont perdus au redémarrage |
 | Mot de passe d'administration | Communiqué en clair pendant la mise en place : **à changer** (`ADMIN_PASSWORD` sur Render) |
 
+## 1 bis. Transformation de la direction artistique
+
+| Constat | Réalisation |
+|---|---|
+| Rendus « image de synthèse » : ombres dures, lumière plate, aucune profondeur de champ | Moteur de rendu par **accumulation** (`tools/shots.js`) : 24 à 32 passes décalées et moyennées → anticrénelage parfait, ombres douces de source étendue, profondeur de champ optique, vignettage et grain fin |
+| Sol du studio invisible (faces orientées vers le bas) : aucun ombrage au sol | Cyclo corrigé et adouci (grande gorge) ; éclairage « photo » dédié aux rendus fixes (clé latérale, débouchage réduit, ombre portée naturelle) |
+| Hero : chambre en image de synthèse, aucun prix au premier écran | Scène **atelier** : niche en arche d'enduit, sol de pierre, lumière rasante d'une fenêtre à petits bois ; meuble fermé présenté comme une sculpture. Mise en page « galerie » (texte encre sur l'enduit), prix 590 € et contenu de l'offre visibles d'emblée |
+| Aucune marque graphique | **Monogramme** tiré de la vue de dessus du meuble (tambour ouvert, pouf, miroir) : en-tête, pied de page, favicon, logo. Charte dans `BRAND.md` |
+| Accueil uniforme | Manifeste éditorial (faits vérifiés uniquement), chapitres numérotés 01 → 06, section « noir doux » pour les matières |
+| Fiche produit : composition de l'offre peu lisible | Bloc « Une seule pièce, trois usages » : coiffeuse avec rangement, miroir intégré, pouf intégré |
+
+Bibliothèques GSAP et React Three Fiber **non ajoutées** : le site est rendu côté serveur en JavaScript natif ; les animations existantes (séquence, viewer, apparitions) sont déjà fluides et ces dépendances alourdiraient le chargement sans gain visible.
+
 ## 2. Feuille de route restante (non bloquante)
 
 - **P1 — Photos réelles** en intérieur (les mises en situation sont des images de synthèse, signalées comme telles).

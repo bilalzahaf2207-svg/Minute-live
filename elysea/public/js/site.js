@@ -39,7 +39,9 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) set
 const io = new IntersectionObserver((entries) => {
   for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
 }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-$$('.reveal').forEach((el) => (reduced ? el.classList.add('is-in') : io.observe(el)));
+// premier écran (hero) : apparition au chargement, sans attendre le défilement
+$$('.hero .reveal').forEach((el) => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-in'))));
+$$('.reveal').forEach((el) => { if (reduced) el.classList.add('is-in'); else if (!el.closest('.hero')) io.observe(el); });
 
 /* ---------------- Parallaxe subtile ---------------- */
 const para = reduced ? [] : $$('[data-parallax]');

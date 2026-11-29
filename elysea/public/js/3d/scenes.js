@@ -198,7 +198,7 @@ function viewerDome() {
 /* ------------------------------------------------------------------ */
 /* STUDIO — fond infini crème                                          */
 /* ------------------------------------------------------------------ */
-export function buildStudio(renderer, { background = 0xe9dfcf, floor = true, viewer = false } = {}) {
+export function buildStudio(renderer, { background = 0xe9dfcf, floor = true, viewer = false, photo = false } = {}) {
   const scene = new THREE.Scene();
   scene.background = background === null || viewer ? null : new THREE.Color(background);
   if (viewer) floor = false;
@@ -210,12 +210,14 @@ export function buildStudio(renderer, { background = 0xe9dfcf, floor = true, vie
     const shape = new THREE.Shape();
     shape.moveTo(-6, 0); shape.lineTo(-6, 0.0001);
     const prof = [];
-    for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI / 2; prof.push(new THREE.Vector2(-2.2 - Math.sin(a) * 1.2 + 1.2, (1 - Math.cos(a)) * 1.2)); }
-    const pts = [new THREE.Vector3(0, 0, 6), new THREE.Vector3(0, 0, -1)];
+    // gorge large et très segmentée : transition sol → fond invisible
+    const Z0 = -1.6, RC = 2.6;
+    for (let i = 1; i <= 64; i++) { const a = (i / 64) * Math.PI / 2; prof.push(new THREE.Vector2(Z0 - Math.sin(a) * RC, (1 - Math.cos(a)) * RC)); }
+    const pts = [new THREE.Vector3(0, 0, 6), new THREE.Vector3(0, 0, Z0)];
     for (const p of prof) pts.push(new THREE.Vector3(0, p.y, p.x));
-    pts.push(new THREE.Vector3(0, 6, -2.2));
+    pts.push(new THREE.Vector3(0, 8, Z0 - RC));
     const pos = []; const idx = [];
-    for (let i = 0; i < pts.length; i++) { pos.push(-8, pts[i].y, pts[i].z, 8, pts[i].y, pts[i].z); if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+    for (let i = 0; i < pts.length; i++) { pos.push(-8, pts[i].y, pts[i].z, 8, pts[i].y, pts[i].z); if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const cyc = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: background ?? 0xe9dfcf, roughness: 0.95 }));
@@ -236,6 +238,15 @@ export function buildStudio(renderer, { background = 0xe9dfcf, floor = true, vie
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xe8eefc, 0.35); fill.position.set(2.5, 1.4, 2.4); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xffe2c0, 1.1); rim.position.set(1.5, 2.2, -2.6); scene.add(rim);
+  if (photo) {
+    // éclairage photo (rendus fixes) : clé latérale plus basse et directionnelle,
+    // débouchage réduit → modelé du velours et ombre portée douce au sol
+    scene.environmentIntensity = 0.3; hemi.intensity = 0.17;
+    key.position.set(-2.5, 2.25, 1.75); key.intensity = 3.1;
+    key.shadow.mapSize.set(4096, 4096);
+    Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -1.6, near: 0.5, far: 9 });
+    fill.intensity = 0.24; rim.intensity = 1.3;
+  }
 
   const vanity = createVanity();
   scene.add(vanity.group);
@@ -464,6 +475,48 @@ export function buildInterior(renderer, kind) {
     vanity.group.position.set(0, 0.012, -1.9); vanity.group.rotation.y = 0;
     hemi(0xfdf8f0, 0xcfc2ae, 0.55);
     camera.position.set(0.0, 1.0, 1.6); camera.lookAt(0, 0.55, -1.9);
+  }
+
+  if (kind === 'atelier') {
+    // Atelier — la coiffeuse présentée comme une sculpture : niche en arche
+    // dans un mur d'enduit, sol en travertin, lumière rasante d'une fenêtre
+    // à petits bois dont l'ombre se dessine au sol et sur le mur.
+    const tone = [226, 214, 198];
+    const wallMat = M.std(0xffffff, 0.97, { map: plaster(tone, 21, 6) });
+    scene.add(room({ width: 7, depth: 7, height: 3.6, wall: wallMat, floor: M.std(0xffffff, 0.62, { map: stone([212, 199, 180], 17) }), ceiling: 0xefe8de }));
+    // mur épais percé d'une arche : extrusion → tableaux et voussure réels
+    const W = 3.5, H = 3.6, AW = 0.78, AH = 1.9;
+    const sh = new THREE.Shape(); sh.moveTo(-W, 0); sh.lineTo(W, 0); sh.lineTo(W, H); sh.lineTo(-W, H); sh.lineTo(-W, 0);
+    const hole = new THREE.Path(); hole.moveTo(-AW, 0); hole.lineTo(-AW, AH); hole.absarc(0, AH, AW, Math.PI, 0, true); hole.lineTo(AW, 0); hole.lineTo(-AW, 0);
+    sh.holes.push(hole);
+    const thick = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.45, bevelEnabled: false, curveSegments: 64 }), M.std(0xffffff, 0.97, { map: plaster(tone.map((v) => v + 3), 22, 6) }));
+    thick.position.z = -3.5 + 0.02; thick.castShadow = thick.receiveShadow = true; scene.add(thick);
+    // fond de niche, un ton plus profond
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(2 * AW + 0.1, AH + AW + 0.1), M.std(0xffffff, 0.98, { map: plaster(tone.map((v) => v - 14), 23, 7) }));
+    back.position.set(0, (AH + AW) / 2, -3.47); back.receiveShadow = true; scene.add(back);
+    // fenêtre à petits bois (paroi gauche) : seule ouverture de la lumière directe
+    const lw = new THREE.Shape(); lw.moveTo(-3.5, 0); lw.lineTo(3.5, 0); lw.lineTo(3.5, 3.6); lw.lineTo(-3.5, 3.6); lw.lineTo(-3.5, 0);
+    const win = new THREE.Path(); win.moveTo(-0.2, 0.55); win.lineTo(1.4, 0.55); win.lineTo(1.4, 3.05); win.lineTo(-0.2, 3.05); win.lineTo(-0.2, 0.55);
+    lw.holes.push(win);
+    const left = new THREE.Mesh(new THREE.ShapeGeometry(lw), wallMat); left.rotation.y = Math.PI / 2; left.position.x = -3.49; left.castShadow = true; left.material.side = THREE.DoubleSide; scene.add(left);
+    const barMat = M.std(0xe8e0d4, 0.7);
+    const bars = new THREE.Group();
+    for (const zz of [-0.2, 0.6, 1.4]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.5, 0.05), barMat); b.position.set(0, 1.8, -zz); bars.add(b); }
+    for (const yy of [0.55, 1.38, 2.21, 3.05]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.65), barMat); b.position.set(0, yy, -0.6); bars.add(b); }
+    bars.traverse((o) => { o.castShadow = true; }); bars.position.x = -3.47; scene.add(bars);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.5), new THREE.MeshBasicMaterial({ color: 0xfffaf2 })); glow.rotation.y = Math.PI / 2; glow.position.set(-3.6, 1.8, -0.6); scene.add(glow);
+    const sun = new THREE.DirectionalLight(0xffe6c6, 4.2);
+    sun.position.set(-6.2, 3.4, 1.6); sun.target.position.set(0, 0.4, -2.6);
+    sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
+    Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -3, near: 0.5, far: 16 });
+    scene.add(sun, sun.target);
+    const v = vase(0.5, 0xcdbfa9); v.position.set(-1.3, 0, -3.0); scene.add(v);
+    vanity.group.position.set(0, 0.012, -2.78); vanity.group.rotation.y = -0.35;
+    hemi(0xfff3e4, 0xb5a088, 0.42);
+    scene.environmentIntensity = 0.14;
+    camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.05, 40);
+    camera.position.set(0.42, 1.08, 2.5); camera.lookAt(0.12, 1.3, -3.0);
+    camera.userData.target = [0, 0.5, -2.78];
   }
 
   const cs = contactShadow(); cs.position.x = vanity.group.position.x; cs.position.z = vanity.group.position.z; scene.add(cs);

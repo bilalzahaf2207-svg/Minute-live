@@ -96,7 +96,7 @@ function home(ctx) {
   const { lang } = ctx; const T = tx(lang);
   const testimonials = store.get('testimonials').filter((x) => x.published !== false && L(x.text, lang));
   const heroSrc = (id, ws, fmt) => ws.map((w) => `/img/renders/${id}-${w}.${fmt} ${w}w`).join(', ');
-  const hero = `<section class="hero" data-hero>
+  const hero = `<section class="hero hero-atelier" data-hero>
   <div class="hero-media" data-parallax="0.18">
     <picture>
       <source media="(max-width: 720px)" type="image/avif" srcset="${heroSrc('hero-portrait', [500, 750, 1000], 'avif')}" sizes="100vw">
@@ -104,17 +104,23 @@ function home(ctx) {
       <source media="(max-width: 720px)" srcset="${heroSrc('hero-portrait', [500, 750, 1000], 'jpg')}" sizes="100vw">
       <source type="image/avif" srcset="${heroSrc('hero', [800, 1400, 2400], 'avif')}" sizes="100vw">
       <source type="image/webp" srcset="${heroSrc('hero', [800, 1400, 2400], 'webp')}" sizes="100vw">
-      <img src="/img/renders/hero-1400.jpg" srcset="${heroSrc('hero', [800, 1400, 2400], 'jpg')}" sizes="100vw" width="2400" height="1350" alt="${e(lang === 'fr' ? 'Coiffeuse ELYSÉA miroir ouvert dans une chambre contemporaine aux boiseries claires' : 'ELYSÉA vanity with the mirror open in a contemporary bedroom with pale panelling')}" fetchpriority="high" decoding="async">
+      <img src="/img/renders/hero-1400.jpg" srcset="${heroSrc('hero', [800, 1400, 2400], 'jpg')}" sizes="100vw" width="2400" height="1350" alt="${e(lang === 'fr' ? 'Coiffeuse ELYSÉA fermée, présentée devant une niche en arche, lumière rasante d’une fenêtre — image de synthèse' : 'ELYSÉA vanity closed, shown before an arched niche in raking window light — computer-generated image')}" fetchpriority="high" decoding="async">
     </picture>
   </div>
   <div class="hero-veil"></div>
   <div class="hero-content container">
-    <p class="eyebrow reveal">${T('home.hero.eyebrow')}</p>
-    <h1 class="hero-title reveal" style="--d:.08s">${T('home.hero.title')}</h1>
-    <p class="hero-slogan reveal" style="--d:.16s">${T('home.hero.slogan')}</p>
-    <div class="hero-ctas reveal" style="--d:.24s">
-      <a class="btn btn-light" href="${url('product', lang)}">${T('home.hero.ctaDiscover')}</a>
-      <a class="btn btn-ghost-light" href="${url('product', lang)}#buy">${T('home.hero.ctaBuy')}</a>
+    <div class="hero-panel">
+      <p class="eyebrow reveal">${T('home.hero.eyebrow')}</p>
+      <h1 class="hero-title reveal" style="--d:.08s">${T('home.hero.title')}</h1>
+      <p class="hero-slogan reveal" style="--d:.16s">${T('home.hero.slogan')}</p>
+      <div class="hero-offer reveal" style="--d:.22s">
+        <span class="hero-offer-label">${T('home.hero.offer')}</span>
+        ${priceBlock(lang, { size: 'price-hero' })}
+      </div>
+      <div class="hero-ctas reveal" style="--d:.28s">
+        <a class="btn" href="${url('product', lang)}#buy">${T('home.hero.ctaBuy')}</a>
+        <a class="btn btn-outline" href="${url('product', lang)}">${T('home.hero.ctaDiscover')}</a>
+      </div>
     </div>
   </div>
   <a class="hero-scroll" href="#sequence-start" aria-label="${T('home.hero.scroll')}"><span>${T('home.hero.scroll')}</span><i></i></a>
@@ -134,7 +140,15 @@ function home(ctx) {
   </div>
 </section>`;
 
-  const concept = `<section class="section concept" id="concept">
+  const manifesto = `<section class="section manifesto">
+  <div class="container narrow center">
+    <span class="manifesto-mark reveal" aria-hidden="true">${icon('monogram')}</span>
+    <p class="manifesto-text reveal">${T('home.manifesto.text')}</p>
+    <p class="manifesto-sign reveal">${T('home.manifesto.sign')}</p>
+  </div>
+</section>`;
+
+  const concept = `<section class="section concept chapter" id="concept">
   <div class="container split">
     <div class="split-text">
       <p class="eyebrow reveal">${T('home.concept.eyebrow')}</p>
@@ -150,7 +164,7 @@ function home(ctx) {
 </section>`;
 
   const benefitIcons = ['mirror', 'drawer', 'seat', 'compact'];
-  const benefits = `<section class="section benefits">
+  const benefits = `<section class="section benefits chapter">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow reveal">${T('home.benefits.eyebrow')}</p>
@@ -161,7 +175,7 @@ function home(ctx) {
 </section>`;
 
   const steps = [['step-open', 1], ['step-organize', 2], ['step-close', 3]];
-  const how = `<section class="section how">
+  const how = `<section class="section how chapter">
   <div class="container">
     <div class="section-head section-head-row">
       <div><p class="eyebrow reveal">${T('home.how.eyebrow')}</p><h2 class="display reveal">${T('home.how.title')}</h2></div>
@@ -176,7 +190,7 @@ function home(ctx) {
 
   const prod = store.get('product');
   const colorVariants = prod.variants.filter((v) => v.active !== false);
-  const colors = colorVariants.length > 1 ? `<section class="section colors-teaser">
+  const colors = colorVariants.length > 1 ? `<section class="section colors-teaser chapter">
   <div class="container section-head section-head-row">
     <div><p class="eyebrow reveal">${T('home.colors.eyebrow')}</p><h2 class="display reveal">${T('home.colors.title')}</h2></div>
     <div><p class="lead reveal">${T('home.colors.text')}</p><a class="link-arrow reveal" href="${url('colors', lang)}">${T('home.colors.link')} ${icon('arrow')}</a></div>
@@ -186,7 +200,7 @@ function home(ctx) {
   </div>
 </section>` : '';
 
-  const materials = `<section class="section materials-teaser">
+  const materials = `<section class="section materials-teaser chapter section-dark">
   <div class="container split split-reverse">
     <div class="split-media">
       <figure class="frame frame-square zoomable reveal" data-zoom>${render('macro-fabric', lang, { sizes: '(max-width: 900px) 100vw, 50vw' })}</figure>
@@ -206,7 +220,7 @@ function home(ctx) {
 </section>`;
 
   const interiors = ['bedroom', 'suite', 'apartment', 'dressing', 'minimal'];
-  const inspiration = `<section class="section inspiration-teaser">
+  const inspiration = `<section class="section inspiration-teaser chapter">
   <div class="container section-head section-head-row">
     <div><p class="eyebrow reveal">${T('home.inspiration.eyebrow')}</p><h2 class="display reveal">${T('home.inspiration.title')}</h2></div>
     <a class="link-arrow reveal" href="${url('inspiration', lang)}">${T('home.inspiration.link')} ${icon('arrow')}</a>
@@ -240,10 +254,10 @@ function home(ctx) {
 
   return page({
     ...ctx, page: 'home', title: t(lang, 'meta.home.title'), description: t(lang, 'meta.home.description'),
-    transparentHeader: true, bodyClass: 'page-home', scripts: ['/js/sequence.js'],
+    transparentHeader: 'light', bodyClass: 'page-home', scripts: ['/js/sequence.js'],
     preload: `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero', [800, 1400, 2400], 'avif')}" imagesizes="100vw" media="(min-width: 721px)"><link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero-portrait', [500, 750, 1000], 'avif')}" imagesizes="100vw" media="(max-width: 720px)">`,
     jsonld: [productJsonLd(ctx.req, lang)],
-    body: hero + sequence + concept + benefits + how + colors + materials + inspiration + testi + cta
+    body: hero + sequence + manifesto + concept + benefits + how + colors + materials + inspiration + testi + cta
   });
 }
 
@@ -327,6 +341,10 @@ function product(ctx) {
     <p class="stock-line" data-stock>${stockMsg(v0)}</p>
     ${v0.stock <= 0 ? `<a class="link-arrow" href="${url('contact', lang)}">${T('product.notifyMe')} ${icon('arrow')}</a>` : ''}
   </form>
+  <div class="included">
+    <p class="included-title">${T('product.included.title')}</p>
+    <ul>${[['drawer', 'body'], ['mirror', 'mirror'], ['seat', 'stool']].map(([ic, k]) => `<li>${icon(ic)}<span>${T(`product.included.${k}`)}</span></li>`).join('')}</ul>
+  </div>
   ${reassurance(lang, 'reassurance-compact')}
   <div class="accordions">
     <details open><summary>${T('product.acc.description')}${icon('plus', 'faq-icon')}</summary><div><p>${T('product.description')}</p></div></details>

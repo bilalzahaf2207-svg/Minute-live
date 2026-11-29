@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'public/img/renders');
+const OUT = process.env.RENDER_OUT || path.join(ROOT, 'public/img/renders');
 const TMP = path.join(ROOT, '.render-tmp');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 
@@ -24,7 +24,7 @@ const SIZES = {
   square:  { w: 1600, h: 1600, widths: [600, 1000, 1600] }
 };
 const FORMAT = (n) => (n.startsWith('interior') || n === 'hero' ? 'wide' : n.startsWith('macro') || n === 'studio-top' || n === 'studio-white' ? 'square' : 'default');
-const SS = 1.5; // suréchantillonnage (anticrénelage)
+const SS = +(process.env.RENDER_SS || 1); // l'accumulation assure déjà l'anticrénelage
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const srv = http.createServer((req, res) => {
@@ -55,7 +55,15 @@ for (const name of todo) {
   let { w, h } = fmt;
   if (name === 'hero-portrait') { w = 1000; h = 2000; }
   const t0 = Date.now();
-  const url = await page.evaluate(([n, W, H]) => window.renderShot(n, W, H), [name, Math.round(w * SS), Math.round(h * SS)]);
+  const PREVIEW = process.env.RENDER_PREVIEW; // aperçu rapide : demi-taille, 8 passes, JPEG seul
+  if (PREVIEW) { w = Math.round(w / 2); h = Math.round(h / 2); }
+  const url = await page.evaluate(([n, W, H, o]) => window.renderShot(n, W, H, o), [name, Math.round(w * SS), Math.round(h * SS), { ...(PREVIEW ? { samples: 8 } : {}), ...JSON.parse(process.env.RENDER_OPTS || '{}') }]);
+  if (PREVIEW) {
+    const png = path.join(OUT, `${name}.png`);
+    fs.writeFileSync(png, Buffer.from(url.split(',')[1], 'base64'));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '3', path.join(OUT, `${name}.jpg`)]); fs.unlinkSync(png);
+    console.log(`✓ aperçu ${name} (${Date.now() - t0} ms)`); continue;
+  }
   const png = path.join(TMP, `${name}.png`);
   fs.writeFileSync(png, Buffer.from(url.split(',')[1], 'base64'));
   const widths = name === 'hero-portrait' ? [500, 750, 1000] : fmt.widths;

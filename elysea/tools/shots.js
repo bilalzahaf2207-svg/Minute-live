@@ -12,14 +12,14 @@ const renderer = createRenderer(canvas, { pixelRatio: 1 });
 
 function studioShot(setup) {
   return () => {
-    const s = buildStudio(renderer, setup.studio || {});
+    const s = buildStudio(renderer, { photo: true, ...(setup.studio || {}) });
     const cam = new THREE.PerspectiveCamera(setup.fov || 28, 1, 0.01, 30);
     if (setup.mirror) s.vanity.setMirror(setup.mirror);
     if (setup.pouf) s.vanity.setPouf(setup.pouf);
     if (setup.explode) s.vanity.setExplode(setup.explode);
     if (setup.accessories) s.scene.add(createAccessories());
     s.vanity.group.rotation.y = setup.rotY || 0;
-    cam.position.set(...setup.cam); cam.lookAt(...setup.target);
+    cam.position.set(...setup.cam); cam.lookAt(...setup.target); cam.userData.target = setup.target;
     return { scene: s.scene, camera: cam, vanity: s.vanity };
   };
 }
@@ -57,34 +57,117 @@ export const SHOTS = {
   'interior-apartment': interiorShot('apartment'),
   'interior-dressing':  interiorShot('dressing'),
   'interior-minimal':   interiorShot('minimal'),
-  'hero':               interiorShot('suite', (s) => { s.camera.position.set(0.85, 1.12, 1.45); s.camera.lookAt(-1.35, 0.82, -2.0); }),
-  'hero-portrait':      interiorShot('suite', (s) => { s.camera.fov = 46; s.camera.position.set(0.25, 1.5, 1.2); s.camera.lookAt(-0.35, 0.12, -2.25); })
+  'hero':               interiorShot('atelier'),
+  'hero-portrait':      interiorShot('atelier', (s) => { s.camera.fov = 42; s.camera.position.set(0.3, 1.1, 1.3); s.camera.lookAt(0.02, 1.0, -3.0); })
 };
 
 window.SHOT_NAMES = Object.keys(SHOTS);
-window.renderShot = async (name, w, h, { ao = true } = {}) => {
-  const { scene, camera, vanity } = SHOTS[name]();
-  const refl = createMirrorReflection(renderer, scene, vanity, 1024);
-  refl.update();
+/* ------------------------------------------------------------------ */
+/* Rendu par accumulation : N passes décalées et moyennées.            */
+/*  - décalage sous-pixel        → anticrénelage parfait              */
+/*  - lumières déplacées sur un disque → ombres douces de source étendue */
+/*  - caméra déplacée sur l'ouverture, visée sur le plan de netteté     */
+/*    → profondeur de champ optique (lentille mince)                   */
+/*  - étalonnage final : vignettage léger, grain fin anti-banding       */
+/* ------------------------------------------------------------------ */
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+const accMat = new THREE.ShaderMaterial({
+  uniforms: { tNew: { value: null }, tPrev: { value: null }, w: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: 'uniform sampler2D tNew, tPrev; uniform float w; varying vec2 vUv; void main(){ gl_FragColor = mix(texture2D(tPrev, vUv), texture2D(tNew, vUv), w); }',
+  depthTest: false, depthWrite: false
+});
+const gradeMat = new THREE.ShaderMaterial({
+  uniforms: { tDiffuse: { value: null }, vignette: { value: 0.22 }, grain: { value: 0.012 }, aspect: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float vignette, grain, aspect; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 q = (vUv - 0.5) * vec2(aspect, 1.0) / max(aspect, 1.0);
+      c.rgb *= mix(1.0, smoothstep(0.95, 0.15, length(q)), vignette);
+      c.rgb *= 1.0 + (h(vUv * 1731.0) - 0.5) * grain;
+      gl_FragColor = c;
+    }`,
+  depthTest: false, depthWrite: false
+});
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+const quadScene = new THREE.Scene(); quadScene.add(quad);
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+function blit(mat, target) { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
+
+async function renderAccum({ scene, camera, vanity }, w, h, { ao = true, samples = 24, aperture = 0.0035, softness = 0.05, vignette = 0.22 } = {}) {
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
-  // laisse le temps aux textures canvas d'être téléversées
+  // plan de netteté : cible déclarée du plan, sinon le centre du meuble
+  const focus = camera.userData.target ? new THREE.Vector3(...camera.userData.target)
+    : new THREE.Box3().setFromObject(vanity.group).getCenter(new THREE.Vector3());
+  const P0 = camera.position.clone(), Q0 = camera.quaternion.clone();
+  const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(Q0);
+  const dist = Math.max(0.2, focus.clone().sub(P0).dot(dir));
+  const F = P0.clone().addScaledVector(dir, dist);
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(Q0), up = new THREE.Vector3(0, 1, 0).applyQuaternion(Q0);
+  const lights = [];
+  scene.traverse((o) => { if ((o.isDirectionalLight || o.isSpotLight) && o.castShadow) lights.push({ o, p: o.position.clone() }); });
+
   renderer.compile(scene, camera);
   const composer = new EffectComposer(renderer);
+  composer.renderToScreen = false;
   composer.setSize(w, h);
   composer.addPass(new RenderPass(scene, camera));
   if (ao) {
     const gtao = new GTAOPass(scene, camera, w, h);
-    gtao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
+    gtao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 12 });
     gtao.blendIntensity = 0.85;
     composer.addPass(gtao);
   }
-  composer.addPass(new OutputPass());
-  composer.render();
-  composer.render();
+  const opt = { type: THREE.HalfFloatType, depthBuffer: false };
+  let A = new THREE.WebGLRenderTarget(w, h, opt), B = new THREE.WebGLRenderTarget(w, h, opt);
+  for (let i = 0; i < samples; i++) {
+    const k = i + 1;
+    // sous-pixel (Halton 2,3)
+    camera.setViewOffset(w, h, halton(k, 2) - 0.5, halton(k, 3) - 0.5, w, h);
+    // ouverture : disque (Halton 5,7)
+    const r = Math.sqrt(halton(k, 5)) * aperture * dist, a = halton(k, 7) * Math.PI * 2;
+    camera.position.copy(P0).addScaledVector(right, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r);
+    camera.up.copy(up); camera.lookAt(F);
+    // sources étendues
+    const lr = Math.sqrt(halton(k, 11)), la = halton(k, 13) * Math.PI * 2;
+    for (const L of lights) {
+      const t = L.o.target ? L.o.target.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+      const d = L.p.clone().sub(t), len = d.length(); d.normalize();
+      const u = new THREE.Vector3().crossVectors(d, Math.abs(d.y) < 0.95 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
+      const v = new THREE.Vector3().crossVectors(d, u);
+      L.o.position.copy(L.p).addScaledVector(u, Math.cos(la) * lr * softness * len).addScaledVector(v, Math.sin(la) * lr * softness * len);
+    }
+    composer.render();
+    accMat.uniforms.tNew.value = composer.readBuffer.texture;
+    accMat.uniforms.tPrev.value = A.texture;
+    accMat.uniforms.w.value = 1 / k;
+    blit(accMat, B);
+    [A, B] = [B, A];
+  }
+  camera.clearViewOffset(); camera.position.copy(P0); camera.quaternion.copy(Q0);
+  for (const L of lights) L.o.position.copy(L.p);
+  // étalonnage puis conversion de sortie (tone mapping ACES + sRGB)
+  gradeMat.uniforms.tDiffuse.value = A.texture; gradeMat.uniforms.vignette.value = vignette; gradeMat.uniforms.aspect.value = w / h;
+  blit(gradeMat, B);
+  const out = new OutputPass(); out.renderToScreen = true;
+  out.render(renderer, null, B);
+  renderer.setRenderTarget(null);
   const url = canvas.toDataURL('image/png');
-  composer.dispose();
+  composer.dispose(); A.dispose(); B.dispose(); out.dispose();
   return url;
+}
+
+const SHOT_OPTS = (n) => n.startsWith('macro') ? { aperture: 0.012, softness: 0.22 }
+  : n.startsWith('interior') || n.startsWith('hero') || n.startsWith('atelier') ? { aperture: 0.006, softness: 0.035, vignette: 0.28, samples: 32 }
+  : { aperture: 0.0025, softness: 0.22, vignette: 0.16 };
+
+window.renderShot = async (name, w, h, opts = {}) => {
+  const shot = SHOTS[name]();
+  createMirrorReflection(renderer, shot.scene, shot.vanity, 1024);
+  return renderAccum(shot, w, h, { ...SHOT_OPTS(name), ...opts });
 };
 window.READY = true;
 
@@ -105,27 +188,21 @@ const KEYS = [ // [progression, position caméra, cible]
 ];
 window.renderSequenceFrame = async (i, n, w, h) => {
   if (!seq) {
-    const s = buildStudio(renderer, { background: 0xebe2d5 });
+    const s = buildStudio(renderer, { background: 0xebe2d5, photo: true });
     const acc = createAccessories(); s.vanity.parts.drum.add(acc);
     const cam = new THREE.PerspectiveCamera(30, w / h, 0.01, 30);
     createMirrorReflection(renderer, s.scene, s.vanity, 1024);
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(s.scene, cam));
-    const gtao = new GTAOPass(s.scene, cam, w, h);
-    gtao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
-    gtao.blendIntensity = 0.85; composer.addPass(gtao); composer.addPass(new OutputPass());
-    renderer.setSize(w, h, false); composer.setSize(w, h);
-    seq = { ...s, cam, composer };
+    seq = { ...s, cam };
   }
   const p = i / (n - 1);
-  const { vanity, cam, composer } = seq;
+  const { vanity, cam, scene } = seq;
   vanity.setMirror(sm(0.2, 0.42, p));
   vanity.setPouf(sm(0.68, 0.88, p));
   let k = 0; while (k < KEYS.length - 2 && p > KEYS[k + 1][0]) k++;
   const [p0, a0, b0] = KEYS[k], [p1, a1, b1] = KEYS[k + 1];
   const e = sm(p0, p1, p);
+  const tgt = b0.map((v, j) => v + (b1[j] - v) * e);
   cam.position.set(...a0.map((v, j) => v + (a1[j] - v) * e));
-  cam.lookAt(...b0.map((v, j) => v + (b1[j] - v) * e));
-  composer.render(); composer.render();
-  return canvas.toDataURL('image/png');
+  cam.up.set(0, 1, 0); cam.lookAt(...tgt); cam.userData.target = tgt;
+  return renderAccum({ scene, camera: cam, vanity }, w, h, { samples: 10, aperture: 0.002, softness: 0.22, vignette: 0.14 });
 };

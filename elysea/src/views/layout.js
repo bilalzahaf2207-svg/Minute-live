@@ -73,6 +73,7 @@ const ICONS = {
   ruler: '<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/>',
   chat: '<path d="M4 6h16v10H9l-5 4V6Z"/>',
   mirror: '<circle cx="12" cy="9" r="6"/><path d="M12 15v5M8 20h8"/>',
+  monogram: '<path d="M7.63 18.98A8.25 8.25 0 1 1 16.37 18.98"/><path d="M8.39 20.91A8.25 8.25 0 0 0 15.61 20.91"/><circle cx="12" cy="11.25" r="3.56"/>',
   drawer: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M4 11h16M10 14h4"/>',
   seat: '<path d="M4 14a8 8 0 0 1 16 0v1H4z"/><path d="M6 15v4M18 15v4"/>',
   compact: '<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8" opacity=".5"/>',
@@ -110,15 +111,16 @@ function reassurance(lang, cls = '') {
 }
 
 /* ------------------------------------------------------------------ */
+const BRAND_MARK = '<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20.34 50.66A22 22 0 1 1 43.66 50.66"/><path d="M22.36 55.77A22 22 0 0 0 41.64 55.77"/><circle cx="32" cy="30" r="9.5" stroke-width="1.7"/></svg>';
 function header(lang, page, { transparent = false } = {}) {
   const nav = [['product', 'nav.collection'], ['colors', 'nav.colors'], ['design', 'nav.design'], ['materials', 'nav.materials'], ['inspiration', 'nav.inspiration'], ['contact', 'nav.contact']];
   const links = nav.map(([p, k]) => `<a href="${url(p, lang)}"${p === page ? ' aria-current="page"' : ''}>${e(t(lang, k))}</a>`).join('');
   const langLinks = LANGS.map((l) => `<a href="${url(ROUTES[page] ? page : 'home', l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('<span aria-hidden="true">/</span>');
   return `<a class="skip" href="#main">${e(t(lang, 'nav.skip'))}</a>
-<header class="site-header${transparent ? ' is-transparent' : ''}" data-header>
+<header class="site-header${transparent ? ' is-transparent' : ''}${transparent === 'light' ? ' is-on-light' : ''}" data-header>
   <div class="header-inner">
     <button class="icon-btn menu-btn" type="button" data-menu-open aria-label="${e(t(lang, 'nav.menu'))}" aria-expanded="false" aria-controls="mobile-menu">${icon('menu')}</button>
-    <a class="logo" href="${url('home', lang)}" aria-label="ELYSÉA — ${e(t(lang, 'nav.home'))}"><span>ELYSÉA</span></a>
+    <a class="logo" href="${url('home', lang)}" aria-label="ELYSÉA — ${e(t(lang, 'nav.home'))}">${BRAND_MARK}<span>ELYSÉA</span></a>
     <nav class="main-nav" aria-label="Navigation">${links}</nav>
     <div class="header-actions">
       <div class="lang-switch" aria-label="${e(t(lang, 'nav.language'))}">${langLinks}</div>
@@ -141,7 +143,7 @@ function footer(lang) {
   return `<footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      <a class="logo" href="${url('home', lang)}"><span>ELYSÉA</span></a>
+      <a class="logo" href="${url('home', lang)}">${BRAND_MARK}<span>ELYSÉA</span></a>
       <p class="eyebrow">${e(t(lang, 'brand.collection'))}</p>
       <p>${e(t(lang, 'footer.tagline'))}</p>
       ${social.length ? `<div class="social">${social.map(([n, h]) => `<a href="${e(h)}" rel="noopener" target="_blank" aria-label="${n}">${icon(n)}</a>`).join('')}</div>` : ''}
