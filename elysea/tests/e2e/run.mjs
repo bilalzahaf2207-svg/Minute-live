@@ -183,9 +183,13 @@ await step('panier : modification de quantité, suppression, total recalculé', 
   await page.goto(s.base + '/fr/panier', { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-cart-page] .cart-line');
   assert.match(await page.textContent('[data-cart-page]'), /Vert sauge[\s\S]*Bordeaux|Bordeaux[\s\S]*Vert sauge/);
-  assert.match(await page.textContent('[data-cart-page] .totals'), /1\s180\s€/);
+  // montants attendus calculés depuis le prix en vigueur (un test précédent peut l'avoir modifié)
+  const unit = (await (await fetch(s.base + '/api/product')).json()).variants[0].price;
+  const fmt = (c) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100).replace(/\s/g, ' ');
+  const norm = (t) => t.replace(/\s/g, ' ');
+  assert.ok(norm(await page.textContent('[data-cart-page] .totals')).includes(fmt(2 * unit)));
   await page.click('[data-cart-page] [data-line="bordeaux"] [data-inc]');
-  await page.waitForFunction(() => /1\s770/.test(document.querySelector('[data-cart-page] .totals').textContent));
+  await page.waitForFunction((x) => document.querySelector('[data-cart-page] .totals').textContent.replace(/\s/g, ' ').includes(x), fmt(3 * unit));
   await page.click('[data-cart-page] [data-line="vert-sauge"] [data-remove]');
   await page.waitForFunction(() => document.querySelectorAll('[data-cart-page] .cart-line').length === 1);
   assert.equal(await page.textContent('[data-cart-count]'), '2');

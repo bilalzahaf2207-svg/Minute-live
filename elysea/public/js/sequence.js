@@ -15,6 +15,7 @@ if (root) {
   const prefix = small ? 'm' : 'd';
   const frames = new Array(N);
   let current = -1, loading = false;
+  const tiny = document.createElement('canvas'), fg = document.createElement('canvas');
 
   if (reduced) root.classList.add('is-static');
   else {
@@ -57,10 +58,32 @@ if (root) {
       if (i < 0 || i === current) return;
       current = i;
       const img = frames[i];
-      // recadrage « cover » centré
-      const s = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+      // écran portrait : plein cadre (« cover ») ; écran large : image entière, centrée
+      const wide = canvas.width / canvas.height > (img.naturalWidth / img.naturalHeight) * 1.15;
+      const s = wide ? canvas.height / img.naturalHeight : Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
       const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      const x0 = (canvas.width - w) / 2, y0 = (canvas.height - h) / 2;
+      if (wide) {
+        // arrière-plan : dégradés verticaux tirés des bords de l'image (aucune silhouette fantôme)
+        const iw = img.naturalWidth, ih = img.naturalHeight, edge = Math.max(2, Math.round(iw * 0.03));
+        tiny.width = 2; tiny.height = 32;
+        const tc = tiny.getContext('2d');
+        tc.drawImage(img, 0, 0, edge, ih, 0, 0, 1, 32);
+        tc.drawImage(img, iw - edge, 0, edge, ih, 1, 0, 1, 32);
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(tiny, 0, 0, 1, 32, 0, y0, x0 + w / 2, h);
+        ctx.drawImage(tiny, 1, 0, 1, 32, x0 + w / 2, y0, canvas.width - x0 - w / 2, h);
+        // premier plan : image nette, bords latéraux fondus
+        fg.width = Math.round(w); fg.height = Math.round(h);
+        const f = fg.getContext('2d');
+        f.globalCompositeOperation = 'source-over'; f.drawImage(img, 0, 0, fg.width, fg.height);
+        const g = f.createLinearGradient(0, 0, fg.width, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.1, '#000'); g.addColorStop(0.9, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        f.globalCompositeOperation = 'destination-in'; f.fillStyle = g; f.fillRect(0, 0, fg.width, fg.height);
+        ctx.drawImage(fg, x0, y0);
+      } else {
+        ctx.drawImage(img, x0, y0, w, h);
+      }
       root.classList.add('is-ready');
     }
     let ticking = false;

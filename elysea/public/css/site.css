@@ -682,7 +682,7 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
 }
 
 /* ---------- Accueil : séquence cinématique ---------- */
-.sequence { position: relative; height: 440vh; background: #ebe2d5; }
+.sequence { position: relative; height: 440vh; background: linear-gradient(180deg, #dad9d3 0%, #d6d2ca 55%, #ccc1b0 100%); }
 .sequence-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .sequence-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease); }
 .sequence.is-ready .sequence-canvas { opacity: 1; }
@@ -708,3 +708,4 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
 .sequence.is-static .seq-cap { position: static; opacity: 1; transform: none; }
 .sequence.is-static .seq-static { display: block; width: 100%; height: auto; margin-top: 16px; border-radius: 12px; }
 .colors-link { margin-top: 14px; font-size: .8rem; }
+
