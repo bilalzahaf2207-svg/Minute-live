@@ -105,8 +105,29 @@ async function route(req, res) {
   return send(req, res, 404, pages.notFound({ req, nonce, lang }), 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
 }
 
+/**
+ * Aperçu privé : si PREVIEW_PASSWORD est défini, tout le site exige une
+ * authentification HTTP (identifiant libre) et n'est pas indexé.
+ */
+function previewGate(req, res) {
+  const pw = process.env.PREVIEW_PASSWORD;
+  if (!pw) return true;
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  const p = req.url.split('?')[0];
+  if (p === '/healthz' || p === '/api/stripe/webhook') return true;
+  const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
+  const given = m ? Buffer.from(m[1], 'base64').toString('utf8').split(':').slice(1).join(':') : '';
+  const a = crypto.createHash('sha256').update(given).digest();
+  const b = crypto.createHash('sha256').update(pw).digest();
+  if (crypto.timingSafeEqual(a, b)) return true;
+  res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="ELYSEA - apercu prive", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end('Aperçu privé — accès protégé.');
+  return false;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
+    if (!previewGate(req, res)) return;
     await route(req, res);
   } catch (err) {
     const status = err.status || 500;
