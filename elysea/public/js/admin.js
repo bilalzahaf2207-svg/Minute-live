@@ -192,7 +192,7 @@ async function viewProduct() {
       ${locField('logistics.grossWeight', 'Poids brut annoncé', p.logistics?.grossWeight)}
     </section>
   </form>`);
-  $('#add-variant').onclick = () => { collectProduct(); productDraft.variants.push({ id: `variante-${productDraft.variants.length + 1}`, sku: '', name: { fr: '', en: '' }, swatch: ['#d6c4aa', '#604432'], priceDelta: 0, stock: 0, active: true, image: '' }); viewProduct(); };
+  $('#add-variant').onclick = () => { collectProduct(); productDraft.variants.push({ id: `variante-${productDraft.variants.length + 1}`, sku: '', name: { fr: '', en: '' }, swatch: ['#d6c4aa', '#604432'], pattern: 'stripes', priceDelta: 0, stock: 0, active: true, image: '' }); viewProduct(); };
   $$('[data-del-variant]').forEach((b) => (b.onclick = () => { if (productDraft.variants.length < 2) return toast('Au moins une variante est requise', 'err'); collectProduct(); productDraft.variants.splice(+b.dataset.delVariant, 1); viewProduct(); }));
   $('#save').onclick = async () => {
     try { collectProduct(); productDraft = await api('PUT', 'product', productDraft); toast('Produit enregistré'); viewProduct(); }
@@ -205,6 +205,7 @@ function variantRow(v, i, gallery) {
     ${locField(`v${i}.name`, 'Nom du coloris', v.name)}
     <div class="row4"><label class="a-field"><span class="a-label">Couleur 1</span><input type="color" name="v${i}.c0" value="${esc(v.swatch?.[0] || '#d6c4aa')}"></label>
       <label class="a-field"><span class="a-label">Couleur 2</span><input type="color" name="v${i}.c1" value="${esc(v.swatch?.[1] || '#604432')}"></label>
+      <label class="a-field"><span class="a-label">Motif (pastille et 3D)</span><select name="v${i}.pattern">${[['stripes', 'Rayures (couleur 1 / couleur 2)'], ['solid', 'Uni (couleur 1)'], ['leopard', 'Léopard (fond / taches)']].map(([k, l]) => `<option value="${k}" ${k === (v.pattern || 'stripes') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="a-field"><span class="a-label">Photo principale</span><select name="v${i}.image"><option value="">—</option>${gallery.map((g) => `<option value="${esc(g.id)}" ${g.id === v.image ? 'selected' : ''}>${esc(g.label?.fr || g.id)}</option>`).join('')}</select></label>
       <div class="a-field">${check(`v${i}.active`, 'En vente', v.active !== false)}<button type="button" class="a-btn danger small" data-del-variant="${i}">Supprimer</button></div></div>
   </fieldset>`;
@@ -216,7 +217,7 @@ function collectProduct() {
   p.sku = E.sku.value; p.price = toCents(E.price.value) || 0; p.compareAtPrice = toCents(E.compareAtPrice.value);
   const type = E['promo.type'].value;
   p.promotion = { active: E['promo.active'].checked, type, value: type === 'amount' ? toCents(E['promo.value'].value) || 0 : parseFloat(E['promo.value'].value) || 0, label: readLoc(f, 'promo.label'), endsAt: E['promo.endsAt'].value ? new Date(E['promo.endsAt'].value).toISOString() : null };
-  p.variants = p.variants.map((v, i) => ({ ...v, id: E[`v${i}.id`].value, sku: E[`v${i}.sku`].value, stock: parseInt(E[`v${i}.stock`].value, 10) || 0, priceDelta: toCents(E[`v${i}.priceDelta`].value) || 0, name: readLoc(f, `v${i}.name`), swatch: [E[`v${i}.c0`].value, E[`v${i}.c1`].value], image: E[`v${i}.image`].value, active: E[`v${i}.active`].checked }));
+  p.variants = p.variants.map((v, i) => ({ ...v, id: E[`v${i}.id`].value, sku: E[`v${i}.sku`].value, stock: parseInt(E[`v${i}.stock`].value, 10) || 0, priceDelta: toCents(E[`v${i}.priceDelta`].value) || 0, name: readLoc(f, `v${i}.name`), swatch: [E[`v${i}.c0`].value, E[`v${i}.c1`].value], pattern: E[`v${i}.pattern`].value, image: E[`v${i}.image`].value, active: E[`v${i}.active`].checked }));
   p.dimensions = { width: +E['dim.width'].value, depth: +E['dim.depth'].value, height: +E['dim.height'].value, unit: 'cm' };
   p.logistics = { volume: readLoc(f, 'logistics.volume'), grossWeight: readLoc(f, 'logistics.grossWeight') };
 }
@@ -242,7 +243,7 @@ async function viewGallery() {
     <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple><p id="up-status" class="muted small"></p></section>
   <section class="card"><h2>Galerie (${p.gallery.length})</h2><div class="gallery-admin" id="gal">
     ${p.gallery.map((g, i) => `<div class="g-item" data-i="${i}"><img src="${esc(g.src)}-${g.widths[0]}.${g.formats.includes('webp') ? 'webp' : g.formats[0]}" alt="">
-      <div class="g-fields">${locField(`g${i}.label`, 'Légende', g.label)}${locField(`g${i}.alt`, 'Texte alternatif (accessibilité, SEO)', g.alt)}</div>
+      <div class="g-fields"><label class="a-field"><span class="a-label">Coloris (la photo n’apparaît que pour ce coloris)</span><select name="g${i}.variant"><option value="">Tous les coloris</option>${p.variants.map((v) => `<option value="${esc(v.id)}" ${v.id === g.variant ? 'selected' : ''}>${esc(v.name?.fr || v.id)}</option>`).join('')}</select></label>${locField(`g${i}.label`, 'Légende', g.label)}${locField(`g${i}.alt`, 'Texte alternatif (accessibilité, SEO)', g.alt)}</div>
       <div class="g-actions"><button type="button" class="a-btn small" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="a-btn small" data-down="${i}" ${i === p.gallery.length - 1 ? 'disabled' : ''}>↓</button><button type="button" class="a-btn small danger" data-del="${i}">Retirer</button></div></div>`).join('')}
   </div></section>
   <section class="card"><h2>Modèle 3D (facultatif)</h2>
@@ -251,7 +252,7 @@ async function viewGallery() {
     <input type="file" id="glb" accept=".glb,model/gltf-binary"> ${p.model3d ? '<button class="a-btn small danger" id="glb-del">Revenir au prototype</button>' : ''}
   </section>`);
   const collect = () => {
-    $$('.g-item').forEach((el) => { const i = +el.dataset.i; const fake = { elements: Object.fromEntries($$('input,textarea', el).map((x) => [x.name, x])) }; p.gallery[i].label = readLoc(fake, `g${i}.label`); p.gallery[i].alt = readLoc(fake, `g${i}.alt`); });
+    $$('.g-item').forEach((el) => { const i = +el.dataset.i; const fake = { elements: Object.fromEntries($$('input,textarea,select', el).map((x) => [x.name, x])) }; p.gallery[i].label = readLoc(fake, `g${i}.label`); p.gallery[i].alt = readLoc(fake, `g${i}.alt`); p.gallery[i].variant = fake.elements[`g${i}.variant`]?.value || undefined; });
   };
   const save = async (msg = 'Galerie enregistrée') => { collect(); await api('PUT', 'product', p); toast(msg); viewGallery(); };
   $('#save').onclick = () => save().catch((e) => toast(e.message, 'err'));

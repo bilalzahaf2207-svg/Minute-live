@@ -53,11 +53,13 @@ test('ajout d’une variante (nouveau coloris) disponible à la vente', async ()
   const p = (await s.admin('GET', 'product')).json;
   p.variants.push({ id: 'Rayures Noir/Ivoire', sku: 'ELY-VAN-01-NI', name: { fr: 'Rayures noir & ivoire', en: 'Black & ivory stripes' }, swatch: ['#f1ebe0', '#1c1612'], priceDelta: 5000, stock: 3, active: true, image: '' });
   const saved = (await s.admin('PUT', 'product', p)).json;
-  assert.equal(saved.variants[1].id, 'rayures-noir-ivoire', 'identifiant normalisé');
+  const n = saved.variants.length;
+  assert.equal(saved.variants[n - 1].id, 'rayures-noir-ivoire', 'identifiant normalisé');
+  assert.equal(saved.variants[n - 1].pattern, 'stripes', 'motif par défaut');
   const api = (await s.req('GET', '/api/product?lang=en')).json;
-  assert.equal(api.variants.length, 2);
-  assert.equal(api.variants[1].name, 'Black & ivory stripes');
-  assert.equal(api.variants[1].price, 64900 + 5000);
+  assert.equal(api.variants.length, n);
+  assert.equal(api.variants[n - 1].name, 'Black & ivory stripes');
+  assert.equal(api.variants[n - 1].price, 64900 + 5000);
   const page = await s.req('GET', '/fr/coiffeuse-elysea');
   assert.match(page.text, /Rayures noir &amp; ivoire/);
 });

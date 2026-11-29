@@ -41,8 +41,10 @@ test('SEO : canonical, hreflang, Open Graph et données structurées Product', a
   const blocks = [...r.text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const product = blocks.find((b) => b['@type'] === 'Product');
   assert.ok(product, 'JSON-LD Product présent');
-  assert.equal(product.offers.price, '590.00');
-  assert.equal(product.offers.priceCurrency, 'EUR');
+  const offers = product.offers.offers || [product.offers];
+  assert.ok(offers.length >= 13, 'une offre par coloris');
+  assert.ok(offers.every((o) => o.price === '590.00' && o.priceCurrency === 'EUR'));
+  assert.equal(product.offers.lowPrice, 590);
   assert.equal(product.width.value, 65);
   assert.ok(blocks.find((b) => b['@type'] === 'BreadcrumbList'));
   const contact = await s.req('GET', '/fr/contact');

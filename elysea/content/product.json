@@ -1,8 +1,14 @@
 {
   "id": "elysea-vanity",
   "sku": "ELY-VAN-01",
-  "slug": { "fr": "coiffeuse-elysea", "en": "elysea-vanity" },
-  "name": { "fr": "Coiffeuse ELYSÉA", "en": "ELYSÉA Vanity" },
+  "slug": {
+    "fr": "coiffeuse-elysea",
+    "en": "elysea-vanity"
+  },
+  "name": {
+    "fr": "Coiffeuse ELYSÉA",
+    "en": "ELYSÉA Vanity"
+  },
   "tagline": {
     "fr": "Miroir escamotable, rangement intérieur et pouf intégré.",
     "en": "Fold-away mirror, inner storage and built-in stool."
@@ -14,34 +20,804 @@
     "active": false,
     "type": "percent",
     "value": 10,
-    "label": { "fr": "Offre de lancement", "en": "Launch offer" },
+    "label": {
+      "fr": "Offre de lancement",
+      "en": "Launch offer"
+    },
     "endsAt": null
   },
   "variants": [
     {
       "id": "rayures-beige-cafe",
       "sku": "ELY-VAN-01-BC",
-      "name": { "fr": "Rayures beige & café", "en": "Beige & coffee stripes" },
-      "swatch": ["#d6c4aa", "#604432"],
+      "name": {
+        "fr": "Rayures beige & café",
+        "en": "Beige & coffee stripes"
+      },
+      "pattern": "stripes",
+      "swatch": [
+        "#d6c4aa",
+        "#604432"
+      ],
       "priceDelta": 0,
       "stock": 12,
       "active": true,
-      "image": "studio-threequarter"
+      "image": "photo-rayures-cafe"
+    },
+    {
+      "id": "rayures-bleu-ciel",
+      "sku": "ELY-VAN-01-BL",
+      "name": {
+        "fr": "Rayures bleu ciel",
+        "en": "Sky blue stripes"
+      },
+      "pattern": "stripes",
+      "swatch": [
+        "#f2f2ef",
+        "#9fb3c4"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-rayures-bleu-ciel"
+    },
+    {
+      "id": "rayures-terracotta",
+      "sku": "ELY-VAN-01-TE",
+      "name": {
+        "fr": "Rayures terracotta",
+        "en": "Terracotta stripes"
+      },
+      "pattern": "stripes",
+      "swatch": [
+        "#f5ede8",
+        "#b4645a"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-rayures-terracotta"
+    },
+    {
+      "id": "creme",
+      "sku": "ELY-VAN-01-CR",
+      "name": {
+        "fr": "Crème",
+        "en": "Cream"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#efe9df",
+        "#efe9df"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-creme"
+    },
+    {
+      "id": "gris-perle",
+      "sku": "ELY-VAN-01-GP",
+      "name": {
+        "fr": "Gris perle",
+        "en": "Pearl grey"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#dedcd8",
+        "#dedcd8"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-gris-perle"
+    },
+    {
+      "id": "vert-sauge",
+      "sku": "ELY-VAN-01-VS",
+      "name": {
+        "fr": "Vert sauge",
+        "en": "Sage green"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#8d9a74",
+        "#8d9a74"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-vert-sauge"
+    },
+    {
+      "id": "rose-poudre",
+      "sku": "ELY-VAN-01-RP",
+      "name": {
+        "fr": "Rose poudré",
+        "en": "Dusty pink"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#c98591",
+        "#c98591"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-rose-poudre"
+    },
+    {
+      "id": "bleu-glacier",
+      "sku": "ELY-VAN-01-BG",
+      "name": {
+        "fr": "Bleu glacier",
+        "en": "Glacier blue"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#9dc2c5",
+        "#9dc2c5"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-bleu-glacier"
+    },
+    {
+      "id": "camel",
+      "sku": "ELY-VAN-01-CA",
+      "name": {
+        "fr": "Camel",
+        "en": "Camel"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#9c7655",
+        "#9c7655"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-camel"
+    },
+    {
+      "id": "gris-anthracite",
+      "sku": "ELY-VAN-01-GA",
+      "name": {
+        "fr": "Gris anthracite",
+        "en": "Charcoal grey"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#5e636b",
+        "#5e636b"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-gris-anthracite"
+    },
+    {
+      "id": "bleu-nuit",
+      "sku": "ELY-VAN-01-BN",
+      "name": {
+        "fr": "Bleu nuit",
+        "en": "Midnight blue"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#28335c",
+        "#28335c"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-bleu-nuit"
+    },
+    {
+      "id": "bordeaux",
+      "sku": "ELY-VAN-01-BX",
+      "name": {
+        "fr": "Bordeaux",
+        "en": "Burgundy"
+      },
+      "pattern": "solid",
+      "swatch": [
+        "#8a1c2c",
+        "#8a1c2c"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-bordeaux"
+    },
+    {
+      "id": "leopard",
+      "sku": "ELY-VAN-01-LE",
+      "name": {
+        "fr": "Léopard",
+        "en": "Leopard"
+      },
+      "pattern": "leopard",
+      "swatch": [
+        "#b4844a",
+        "#2a1c12"
+      ],
+      "priceDelta": 0,
+      "stock": 10,
+      "active": true,
+      "image": "photo-leopard"
     }
   ],
   "gallery": [
-    { "id": "studio-threequarter", "src": "/img/renders/studio-threequarter", "widths": [640, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "4/5", "alt": { "fr": "Coiffeuse ELYSÉA vue de trois-quarts, fermée", "en": "ELYSÉA vanity, three-quarter view, closed" }, "label": { "fr": "Vue de trois-quarts", "en": "Three-quarter view" } },
-    { "id": "studio-front", "src": "/img/renders/studio-front", "widths": [640, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "4/5", "alt": { "fr": "Coiffeuse ELYSÉA vue de face", "en": "ELYSÉA vanity, front view" }, "label": { "fr": "Vue de face", "en": "Front view" } },
-    { "id": "studio-top", "src": "/img/renders/studio-top", "widths": [600, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "1/1", "alt": { "fr": "Coiffeuse ELYSÉA vue de dessus, plateau fermé", "en": "ELYSÉA vanity, top view, lid closed" }, "label": { "fr": "Vue de dessus", "en": "Top view" } },
-    { "id": "studio-mirror", "src": "/img/renders/studio-mirror", "widths": [640, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "4/5", "alt": { "fr": "Coiffeuse ELYSÉA, miroir ouvert", "en": "ELYSÉA vanity with the mirror open" }, "label": { "fr": "Miroir ouvert", "en": "Mirror open" } },
-    { "id": "studio-storage", "src": "/img/renders/studio-storage", "widths": [640, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "4/5", "alt": { "fr": "Compartiment de rangement intérieur de la coiffeuse ELYSÉA", "en": "Inner storage compartment of the ELYSÉA vanity" }, "label": { "fr": "Rangement intérieur", "en": "Inner storage" } },
-    { "id": "studio-pouf-out", "src": "/img/renders/studio-pouf-out", "widths": [640, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "4/5", "alt": { "fr": "Pouf demi-lune sorti de la coiffeuse ELYSÉA", "en": "Half-moon stool pulled out of the ELYSÉA vanity" }, "label": { "fr": "Pouf sorti", "en": "Stool out" } },
-    { "id": "studio-pouf-in", "src": "/img/renders/studio-pouf-in", "widths": [640, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "4/5", "alt": { "fr": "Pouf intégré dans la structure de la coiffeuse ELYSÉA", "en": "Stool tucked into the ELYSÉA vanity" }, "label": { "fr": "Pouf intégré", "en": "Stool tucked in" } },
-    { "id": "macro-fabric", "src": "/img/renders/macro-fabric", "widths": [600, 1000, 1600], "formats": ["avif", "webp", "jpg"], "ratio": "1/1", "alt": { "fr": "Gros plan sur le tissu côtelé à rayures verticales beige et brun", "en": "Close-up of the ribbed fabric with vertical beige and brown stripes" }, "label": { "fr": "Tissu côtelé", "en": "Ribbed fabric" } },
-    { "id": "interior-bedroom", "src": "/img/renders/interior-bedroom", "widths": [800, 1400, 2400], "formats": ["avif", "webp", "jpg"], "ratio": "16/9", "alt": { "fr": "Coiffeuse ELYSÉA dans une chambre contemporaine", "en": "ELYSÉA vanity in a contemporary bedroom" }, "label": { "fr": "En situation", "en": "In situ" } }
+    {
+      "id": "photo-rayures-cafe",
+      "src": "/img/products/rayures-cafe",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rayures-beige-cafe",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rayures beige & café, miroir ouvert",
+        "en": "ELYSÉA vanity in beige & coffee stripes, mirror open"
+      },
+      "label": {
+        "fr": "Rayures beige & café",
+        "en": "Beige & coffee stripes"
+      }
+    },
+    {
+      "id": "studio-threequarter",
+      "src": "/img/renders/studio-threequarter",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA vue de trois-quarts, fermée",
+        "en": "ELYSÉA vanity, three-quarter view, closed"
+      },
+      "label": {
+        "fr": "Vue de trois-quarts",
+        "en": "Three-quarter view"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "studio-front",
+      "src": "/img/renders/studio-front",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA vue de face",
+        "en": "ELYSÉA vanity, front view"
+      },
+      "label": {
+        "fr": "Vue de face",
+        "en": "Front view"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "studio-top",
+      "src": "/img/renders/studio-top",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA vue de dessus, plateau fermé",
+        "en": "ELYSÉA vanity, top view, lid closed"
+      },
+      "label": {
+        "fr": "Vue de dessus",
+        "en": "Top view"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "studio-mirror",
+      "src": "/img/renders/studio-mirror",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA, miroir ouvert",
+        "en": "ELYSÉA vanity with the mirror open"
+      },
+      "label": {
+        "fr": "Miroir ouvert",
+        "en": "Mirror open"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "studio-storage",
+      "src": "/img/renders/studio-storage",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "alt": {
+        "fr": "Compartiment de rangement intérieur de la coiffeuse ELYSÉA",
+        "en": "Inner storage compartment of the ELYSÉA vanity"
+      },
+      "label": {
+        "fr": "Rangement intérieur",
+        "en": "Inner storage"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "studio-pouf-out",
+      "src": "/img/renders/studio-pouf-out",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "alt": {
+        "fr": "Pouf demi-lune sorti de la coiffeuse ELYSÉA",
+        "en": "Half-moon stool pulled out of the ELYSÉA vanity"
+      },
+      "label": {
+        "fr": "Pouf sorti",
+        "en": "Stool out"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "studio-pouf-in",
+      "src": "/img/renders/studio-pouf-in",
+      "widths": [
+        640,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "4/5",
+      "alt": {
+        "fr": "Pouf intégré dans la structure de la coiffeuse ELYSÉA",
+        "en": "Stool tucked into the ELYSÉA vanity"
+      },
+      "label": {
+        "fr": "Pouf intégré",
+        "en": "Stool tucked in"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "macro-fabric",
+      "src": "/img/renders/macro-fabric",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "alt": {
+        "fr": "Gros plan sur le tissu côtelé à rayures verticales beige et brun",
+        "en": "Close-up of the ribbed fabric with vertical beige and brown stripes"
+      },
+      "label": {
+        "fr": "Tissu côtelé",
+        "en": "Ribbed fabric"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "interior-bedroom",
+      "src": "/img/renders/interior-bedroom",
+      "widths": [
+        800,
+        1400,
+        2400
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "16/9",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA dans une chambre contemporaine",
+        "en": "ELYSÉA vanity in a contemporary bedroom"
+      },
+      "label": {
+        "fr": "En situation",
+        "en": "In situ"
+      },
+      "variant": "rayures-beige-cafe"
+    },
+    {
+      "id": "photo-rayures-bleu-ciel",
+      "src": "/img/products/rayures-bleu-ciel",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rayures-bleu-ciel",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rayures bleu ciel, miroir ouvert",
+        "en": "ELYSÉA vanity in sky blue stripes, mirror open"
+      },
+      "label": {
+        "fr": "Rayures bleu ciel",
+        "en": "Sky blue stripes"
+      }
+    },
+    {
+      "id": "photo-rayures-terracotta",
+      "src": "/img/products/rayures-terracotta",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rayures-terracotta",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rayures terracotta, miroir ouvert",
+        "en": "ELYSÉA vanity in terracotta stripes, mirror open"
+      },
+      "label": {
+        "fr": "Rayures terracotta",
+        "en": "Terracotta stripes"
+      }
+    },
+    {
+      "id": "photo-creme",
+      "src": "/img/products/creme",
+      "widths": [
+        600,
+        750
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "3/4",
+      "variant": "creme",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris crème, miroir ouvert",
+        "en": "ELYSÉA vanity in cream, mirror open"
+      },
+      "label": {
+        "fr": "Crème",
+        "en": "Cream"
+      }
+    },
+    {
+      "id": "photo-gris-perle",
+      "src": "/img/products/gris-perle",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "gris-perle",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris gris perle, miroir ouvert",
+        "en": "ELYSÉA vanity in pearl grey, mirror open"
+      },
+      "label": {
+        "fr": "Gris perle",
+        "en": "Pearl grey"
+      }
+    },
+    {
+      "id": "photo-vert-sauge",
+      "src": "/img/products/vert-sauge",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "vert-sauge",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris vert sauge, miroir ouvert",
+        "en": "ELYSÉA vanity in sage green, mirror open"
+      },
+      "label": {
+        "fr": "Vert sauge",
+        "en": "Sage green"
+      }
+    },
+    {
+      "id": "photo-rose-poudre",
+      "src": "/img/products/rose-poudre",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rose-poudre",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rose poudré, miroir ouvert",
+        "en": "ELYSÉA vanity in dusty pink, mirror open"
+      },
+      "label": {
+        "fr": "Rose poudré",
+        "en": "Dusty pink"
+      }
+    },
+    {
+      "id": "photo-bleu-glacier",
+      "src": "/img/products/bleu-glacier",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "bleu-glacier",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris bleu glacier, miroir ouvert",
+        "en": "ELYSÉA vanity in glacier blue, mirror open"
+      },
+      "label": {
+        "fr": "Bleu glacier",
+        "en": "Glacier blue"
+      }
+    },
+    {
+      "id": "photo-camel",
+      "src": "/img/products/camel",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "camel",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris camel, miroir ouvert",
+        "en": "ELYSÉA vanity in camel, mirror open"
+      },
+      "label": {
+        "fr": "Camel",
+        "en": "Camel"
+      }
+    },
+    {
+      "id": "photo-gris-anthracite",
+      "src": "/img/products/gris-anthracite",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "gris-anthracite",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris gris anthracite, miroir ouvert",
+        "en": "ELYSÉA vanity in charcoal grey, mirror open"
+      },
+      "label": {
+        "fr": "Gris anthracite",
+        "en": "Charcoal grey"
+      }
+    },
+    {
+      "id": "photo-gris-anthracite-ferme",
+      "src": "/img/products/gris-anthracite-ferme",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "gris-anthracite",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris gris anthracite, plateau fermé",
+        "en": "ELYSÉA vanity in charcoal grey, lid closed"
+      },
+      "label": {
+        "fr": "Gris anthracite — fermée",
+        "en": "Charcoal grey — closed"
+      }
+    },
+    {
+      "id": "photo-bleu-nuit",
+      "src": "/img/products/bleu-nuit",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "bleu-nuit",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris bleu nuit, miroir ouvert",
+        "en": "ELYSÉA vanity in midnight blue, mirror open"
+      },
+      "label": {
+        "fr": "Bleu nuit",
+        "en": "Midnight blue"
+      }
+    },
+    {
+      "id": "photo-bordeaux",
+      "src": "/img/products/bordeaux",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "bordeaux",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris bordeaux, miroir ouvert",
+        "en": "ELYSÉA vanity in burgundy, mirror open"
+      },
+      "label": {
+        "fr": "Bordeaux",
+        "en": "Burgundy"
+      }
+    },
+    {
+      "id": "photo-leopard",
+      "src": "/img/products/leopard",
+      "widths": [
+        640,
+        1000,
+        1280
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "leopard",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris léopard, miroir ouvert",
+        "en": "ELYSÉA vanity in leopard, mirror open"
+      },
+      "label": {
+        "fr": "Léopard",
+        "en": "Leopard"
+      }
+    }
   ],
-  "dimensions": { "width": 65, "depth": 65, "height": 83, "unit": "cm" },
-  "logistics": { "volume": { "fr": "0,35 m³", "en": "0.35 m³" }, "grossWeight": { "fr": "35 kg", "en": "35 kg" } },
+  "dimensions": {
+    "width": 65,
+    "depth": 65,
+    "height": 83,
+    "unit": "cm"
+  },
+  "logistics": {
+    "volume": {
+      "fr": "0,35 m³",
+      "en": "0.35 m³"
+    },
+    "grossWeight": {
+      "fr": "35 kg",
+      "en": "35 kg"
+    }
+  },
   "model3d": null,
   "updatedAt": null
 }

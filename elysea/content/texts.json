@@ -16,7 +16,6 @@
     "meta.cart.title": "Votre panier | ELYSÉA",
     "meta.checkout.title": "Commande | ELYSÉA",
     "meta.confirmation.title": "Confirmation de commande | ELYSÉA",
-
     "nav.collection": "La coiffeuse",
     "nav.design": "Conception",
     "nav.materials": "Matières",
@@ -28,22 +27,18 @@
     "nav.skip": "Aller au contenu",
     "nav.home": "Accueil",
     "nav.language": "Langue",
-
     "brand.collection": "Smart Vanity Collection",
     "brand.slogan": "L'élégance rencontre l'intelligence de l'espace.",
-
     "home.hero.eyebrow": "Smart Vanity Collection",
     "home.hero.title": "ELYSÉA",
     "home.hero.slogan": "L'élégance rencontre l'intelligence de l'espace.",
     "home.hero.ctaDiscover": "Découvrir la collection",
     "home.hero.ctaBuy": "Acheter maintenant",
     "home.hero.scroll": "Défiler",
-
     "home.concept.eyebrow": "Le concept",
     "home.concept.title": "Un meuble. Trois usages. Une seule silhouette.",
     "home.concept.text": "ELYSÉA réunit une coiffeuse, un miroir et une assise dans un cylindre de 65 cm de diamètre. Fermée, elle se fait sculpture textile. Ouverte, elle devient votre espace beauté. Rien ne dépasse, rien ne s'impose : chaque fonction se révèle au moment où vous en avez besoin.",
     "home.concept.link": "Voir comment elle fonctionne",
-
     "home.benefits.eyebrow": "Pourquoi ELYSÉA",
     "home.benefits.title": "Pensée pour la vie réelle, dessinée pour durer dans le regard.",
     "home.benefits.1.title": "Votre espace beauté, en un geste",
@@ -54,31 +49,24 @@
     "home.benefits.3.text": "Le pouf demi-lune glisse hors de la structure pour s'asseoir, puis y disparaît entièrement. La silhouette redevient un cylindre parfait.",
     "home.benefits.4.title": "65 cm, pas un de plus",
     "home.benefits.4.text": "Une emprise au sol à peine plus grande qu'une table de chevet. ELYSÉA trouve sa place là où une coiffeuse classique n'entrerait pas.",
-
     "home.how.eyebrow": "Fonctionnement",
     "home.how.title": "Ouvrir. Organiser. Refermer.",
     "home.how.text": "Trois gestes suffisent pour passer d'un objet décoratif à un véritable poste de beauté, puis revenir à une silhouette compacte.",
     "home.how.link": "Explorer la conception",
-
     "home.materials.eyebrow": "Matières",
     "home.materials.title": "Le toucher d'abord.",
     "home.materials.text": "Un tissu côtelé à rayures verticales beige et brun habille l'ensemble de la structure. Ses côtes accrochent la lumière et donnent à la forme sa profondeur. Dessous : une structure en bois, un rembourrage en mousse haute densité et une charnière amortie pour le miroir.",
     "home.materials.link": "Découvrir les matières",
-
     "home.inspiration.eyebrow": "Mise en situation",
     "home.inspiration.title": "Une pièce, mille intérieurs.",
     "home.inspiration.link": "Voir toutes les inspirations",
-
     "home.cta.eyebrow": "ELYSÉA",
     "home.cta.title": "Offrez à votre rituel l'écrin qu'il mérite.",
     "home.cta.text": "Coiffeuse cylindrique avec miroir rabattable, rangement intérieur et pouf intégré.",
     "home.cta.button": "Acheter maintenant",
     "home.cta.view3d": "Explorer en 3D",
-
     "home.testimonials.eyebrow": "Ils ont choisi ELYSÉA",
-
     "reassurance.title": "Acheter en toute sérénité",
-
     "product.breadcrumb": "La coiffeuse",
     "product.eyebrow": "Smart Vanity Collection",
     "product.variant": "Coloris",
@@ -122,7 +110,6 @@
     "product.materials.mirror": "Miroir",
     "product.materials.mirrorValue": "Miroir rond intégré au plateau, charnière amortie",
     "product.description": "ELYSÉA est une coiffeuse cylindrique pensée comme une pièce de mobilier à part entière. Son revêtement côtelé à rayures verticales beige et brun enveloppe une structure en bois. Le plateau se relève pour dévoiler un miroir rond et un compartiment de rangement ouvert ; le pouf demi-lune assorti se glisse entièrement dans la structure lorsqu'il n'est pas utilisé.",
-
     "product.viewer.eyebrow": "Expérience 3D",
     "product.viewer.title": "Explorez-la sous tous les angles.",
     "product.viewer.text": "Faites-la pivoter, ouvrez le miroir, sortez le pouf, approchez-vous du tissu.",
@@ -139,7 +126,6 @@
     "product.viewer.fallback": "La vue 3D n'est pas disponible sur cet appareil. Découvrez la coiffeuse à travers la galerie ci-dessus.",
     "product.viewer.disclaimer": "Modèle 3D indicatif réalisé d'après les caractéristiques du produit.",
     "product.viewer.load": "Lancer la vue 3D",
-
     "product.features.eyebrow": "Fonctionnalités",
     "product.features.title": "Cinq raisons d'aimer ELYSÉA au quotidien.",
     "product.features.1.title": "Miroir rabattable 2-en-1",
@@ -152,11 +138,9 @@
     "product.features.4.text": "65 cm de diamètre pour une coiffeuse, un miroir et une assise : une réponse élégante aux chambres, studios et dressings où chaque centimètre compte.",
     "product.features.5.title": "Structure et matières soignées",
     "product.features.5.text": "Structure en bois massif et contreplaqué, mousse haute densité, tissu côtelé résistant : des matériaux choisis pour la tenue et le confort, selon les informations du fabricant.",
-
     "product.faq.title": "Vos questions",
     "product.faq.more": "Toutes les questions fréquentes",
     "product.sticky.buy": "Ajouter au panier",
-
     "design.hero.eyebrow": "Une conception intelligente",
     "design.hero.title": "Trois gestes. Un espace complet.",
     "design.hero.text": "Faites défiler : la coiffeuse s'ouvre, s'organise et se referme sous vos yeux.",
@@ -176,7 +160,6 @@
     "design.footprint.title": "Un cercle de 65 cm.",
     "design.footprint.text": "Fermée, ELYSÉA occupe la même surface qu'une petite table d'appoint. Pour l'utiliser, prévoyez simplement l'espace nécessaire pour sortir le pouf devant la structure.",
     "design.cta": "Découvrir la coiffeuse",
-
     "materials.hero.eyebrow": "Matières et finitions",
     "materials.hero.title": "Ce qui ne se voit pas se ressent.",
     "materials.hero.text": "Approchez-vous. Chaque matière a été choisie pour son rôle : habiller, porter, accueillir, refléter, accompagner.",
@@ -192,7 +175,6 @@
     "materials.hinge.title": "Charnière amortie",
     "materials.hinge.text": "La charnière accompagne l'ouverture et la fermeture du plateau pour un mouvement maîtrisé, sans claquement.",
     "materials.note": "Les matériaux sont décrits d'après les informations communiquées par le fabricant. Ils ne constituent pas une certification.",
-
     "inspiration.hero.eyebrow": "Inspiration",
     "inspiration.hero.title": "Elle s'accorde à votre façon de vivre.",
     "inspiration.hero.text": "Cinq intérieurs, une même évidence : ELYSÉA s'installe sans s'imposer.",
@@ -208,7 +190,6 @@
     "inspiration.minimal.text": "Une seule pièce, une seule forme. Dans un décor épuré, le cylindre rayé devient une sculpture.",
     "inspiration.cta": "Imaginer ELYSÉA chez vous",
     "inspiration.note": "Visuels de mise en situation réalisés en images de synthèse.",
-
     "contact.hero.eyebrow": "Contact",
     "contact.hero.title": "Parlons de votre intérieur.",
     "contact.hero.text": "Une question avant de commander, un suivi de livraison, un conseil d'entretien : écrivez-nous, nous vous répondons personnellement.",
@@ -249,7 +230,6 @@
     "faq.category.care": "Entretien du tissu",
     "faq.category.order": "Commande et paiement",
     "faq.pending": "Cette information sera précisée très prochainement. En attendant, contactez-nous : nous vous répondrons personnellement.",
-
     "cart.title": "Votre panier",
     "cart.empty": "Votre panier est vide.",
     "cart.emptyCta": "Découvrir la coiffeuse",
@@ -266,7 +246,6 @@
     "cart.taxNote": "Prix TTC. Frais de livraison calculés selon la destination.",
     "cart.viewCart": "Voir le panier",
     "cart.stockLimited": "Quantité ajustée au stock disponible.",
-
     "checkout.title": "Finaliser la commande",
     "checkout.contact": "Coordonnées",
     "checkout.email": "E-mail",
@@ -291,7 +270,6 @@
     "checkout.noShipping": "Nous ne livrons pas encore cette destination.",
     "checkout.error": "Une erreur est survenue. Vérifiez vos informations et réessayez.",
     "checkout.back": "Retour au panier",
-
     "confirmation.title": "Merci pour votre commande.",
     "confirmation.paid": "Votre paiement est confirmé. Un e-mail récapitulatif vient de vous être envoyé.",
     "confirmation.pending": "Nous attendons la confirmation de votre paiement. Cette page se mettra à jour automatiquement.",
@@ -301,7 +279,6 @@
     "confirmation.nextText": "Nous préparons votre commande et vous informerons par e-mail de son expédition.",
     "confirmation.notFound": "Commande introuvable.",
     "confirmation.back": "Retour à l'accueil",
-
     "footer.tagline": "Mobilier contemporain multifonction. Dessiné pour les intérieurs où chaque centimètre compte.",
     "footer.shop": "Boutique",
     "footer.help": "Aide",
@@ -312,20 +289,22 @@
     "footer.privacy": "Confidentialité",
     "footer.rights": "Tous droits réservés.",
     "footer.renders": "Visuels de présentation réalisés en images de synthèse.",
-
     "legal.pending": "Ce document est en cours de publication. Pour toute question, contactez-nous.",
     "legal.legalNotice": "Mentions légales",
     "legal.terms": "Conditions générales de vente",
     "legal.privacy": "Politique de confidentialité",
-
     "notFound.title": "Page introuvable",
     "notFound.text": "La page que vous cherchez n'existe pas ou a été déplacée.",
     "notFound.cta": "Retour à l'accueil",
-
     "common.from": "à partir de",
     "common.close": "Fermer",
     "common.loading": "Chargement…",
-    "common.required": "obligatoire"
+    "common.required": "obligatoire",
+    "product.variantCount": "{n} coloris",
+    "home.colors.eyebrow": "Coloris",
+    "home.colors.title": "Une silhouette, mille humeurs.",
+    "home.colors.text": "Rayures, teintes douces, tons profonds ou motif léopard : choisissez le coloris qui prolonge votre intérieur.",
+    "home.colors.link": "Voir tous les coloris"
   },
   "en": {
     "meta.siteName": "ELYSÉA",
@@ -344,7 +323,6 @@
     "meta.cart.title": "Your bag | ELYSÉA",
     "meta.checkout.title": "Checkout | ELYSÉA",
     "meta.confirmation.title": "Order confirmation | ELYSÉA",
-
     "nav.collection": "The vanity",
     "nav.design": "Design",
     "nav.materials": "Materials",
@@ -356,22 +334,18 @@
     "nav.skip": "Skip to content",
     "nav.home": "Home",
     "nav.language": "Language",
-
     "brand.collection": "Smart Vanity Collection",
     "brand.slogan": "Where elegance meets intelligent space.",
-
     "home.hero.eyebrow": "Smart Vanity Collection",
     "home.hero.title": "ELYSÉA",
     "home.hero.slogan": "Where elegance meets intelligent space.",
     "home.hero.ctaDiscover": "Discover the collection",
     "home.hero.ctaBuy": "Shop now",
     "home.hero.scroll": "Scroll",
-
     "home.concept.eyebrow": "The concept",
     "home.concept.title": "One piece. Three uses. A single silhouette.",
     "home.concept.text": "ELYSÉA brings a vanity, a mirror and a seat together in a cylinder 65 cm across. Closed, it is a textile sculpture. Open, it becomes your beauty space. Nothing sticks out, nothing imposes: each function appears the moment you need it.",
     "home.concept.link": "See how it works",
-
     "home.benefits.eyebrow": "Why ELYSÉA",
     "home.benefits.title": "Designed for real life, drawn to last in the eye.",
     "home.benefits.1.title": "Your beauty space, in one gesture",
@@ -382,31 +356,24 @@
     "home.benefits.3.text": "The half-moon stool slides out when you sit down, then disappears completely into the structure. The silhouette becomes a perfect cylinder again.",
     "home.benefits.4.title": "65 cm, and not an inch more",
     "home.benefits.4.text": "A footprint barely larger than a bedside table. ELYSÉA fits where a classic dressing table never would.",
-
     "home.how.eyebrow": "How it works",
     "home.how.title": "Open. Organise. Close.",
     "home.how.text": "Three gestures take you from a decorative object to a true beauty station, and back to a compact silhouette.",
     "home.how.link": "Explore the design",
-
     "home.materials.eyebrow": "Materials",
     "home.materials.title": "Touch comes first.",
     "home.materials.text": "A ribbed fabric with vertical beige and brown stripes wraps the entire structure. Its ribs catch the light and give the form its depth. Beneath: a wooden frame, high-density foam padding and a soft-close hinge for the mirror.",
     "home.materials.link": "Discover the materials",
-
     "home.inspiration.eyebrow": "In situ",
     "home.inspiration.title": "One piece, countless interiors.",
     "home.inspiration.link": "See all inspirations",
-
     "home.cta.eyebrow": "ELYSÉA",
     "home.cta.title": "Give your ritual the setting it deserves.",
     "home.cta.text": "Cylindrical vanity with fold-up mirror, inner storage and built-in stool.",
     "home.cta.button": "Shop now",
     "home.cta.view3d": "Explore in 3D",
-
     "home.testimonials.eyebrow": "They chose ELYSÉA",
-
     "reassurance.title": "Shop with peace of mind",
-
     "product.breadcrumb": "The vanity",
     "product.eyebrow": "Smart Vanity Collection",
     "product.variant": "Colour",
@@ -450,7 +417,6 @@
     "product.materials.mirror": "Mirror",
     "product.materials.mirrorValue": "Round mirror set into the top, soft-close hinge",
     "product.description": "ELYSÉA is a cylindrical vanity conceived as a piece of furniture in its own right. Its ribbed upholstery, striped vertically in beige and brown, wraps a wooden frame. The top lifts to reveal a round mirror and an open storage compartment; the matching half-moon stool slides fully into the structure when not in use.",
-
     "product.viewer.eyebrow": "3D experience",
     "product.viewer.title": "Explore it from every angle.",
     "product.viewer.text": "Turn it around, open the mirror, slide out the stool, get close to the fabric.",
@@ -467,7 +433,6 @@
     "product.viewer.fallback": "The 3D view isn't available on this device. Discover the vanity through the gallery above.",
     "product.viewer.disclaimer": "Indicative 3D model based on the product specifications.",
     "product.viewer.load": "Launch 3D view",
-
     "product.features.eyebrow": "Features",
     "product.features.title": "Five reasons to love ELYSÉA every day.",
     "product.features.1.title": "2-in-1 fold-up mirror",
@@ -480,11 +445,9 @@
     "product.features.4.text": "65 cm across for a vanity, a mirror and a seat: an elegant answer for bedrooms, studios and dressing rooms where every inch counts.",
     "product.features.5.title": "Carefully crafted frame and materials",
     "product.features.5.text": "Solid wood and plywood frame, high-density foam, durable ribbed fabric: materials chosen for structure and comfort, according to the manufacturer's information.",
-
     "product.faq.title": "Your questions",
     "product.faq.more": "All frequently asked questions",
     "product.sticky.buy": "Add to bag",
-
     "design.hero.eyebrow": "Intelligent design",
     "design.hero.title": "Three gestures. One complete space.",
     "design.hero.text": "Scroll: the vanity opens, organises and closes before your eyes.",
@@ -504,7 +467,6 @@
     "design.footprint.title": "A 65 cm circle.",
     "design.footprint.text": "Closed, ELYSÉA takes up the same floor space as a small side table. To use it, simply allow room to slide the stool out in front of the structure.",
     "design.cta": "Discover the vanity",
-
     "materials.hero.eyebrow": "Materials and finishes",
     "materials.hero.title": "What you don't see, you feel.",
     "materials.hero.text": "Come closer. Each material was chosen for its role: to dress, to carry, to welcome, to reflect, to guide.",
@@ -520,7 +482,6 @@
     "materials.hinge.title": "Soft-close hinge",
     "materials.hinge.text": "The hinge guides the opening and closing of the top for a controlled movement, without slamming.",
     "materials.note": "Materials are described according to the information provided by the manufacturer. They do not constitute a certification.",
-
     "inspiration.hero.eyebrow": "Inspiration",
     "inspiration.hero.title": "It adapts to the way you live.",
     "inspiration.hero.text": "Five interiors, one simple truth: ELYSÉA settles in without imposing.",
@@ -536,7 +497,6 @@
     "inspiration.minimal.text": "One piece, one form. In a pared-back setting, the striped cylinder becomes a sculpture.",
     "inspiration.cta": "Picture ELYSÉA in your home",
     "inspiration.note": "In-situ visuals are computer-generated images.",
-
     "contact.hero.eyebrow": "Contact",
     "contact.hero.title": "Let's talk about your interior.",
     "contact.hero.text": "A question before ordering, a delivery update, care advice: write to us and we'll reply personally.",
@@ -577,7 +537,6 @@
     "faq.category.care": "Fabric care",
     "faq.category.order": "Orders and payment",
     "faq.pending": "This information will be published very soon. In the meantime, contact us and we'll reply personally.",
-
     "cart.title": "Your bag",
     "cart.empty": "Your bag is empty.",
     "cart.emptyCta": "Discover the vanity",
@@ -594,7 +553,6 @@
     "cart.taxNote": "Prices include VAT. Shipping calculated by destination.",
     "cart.viewCart": "View bag",
     "cart.stockLimited": "Quantity adjusted to available stock.",
-
     "checkout.title": "Complete your order",
     "checkout.contact": "Contact",
     "checkout.email": "Email",
@@ -619,7 +577,6 @@
     "checkout.noShipping": "We don't deliver to this destination yet.",
     "checkout.error": "Something went wrong. Please check your details and try again.",
     "checkout.back": "Back to bag",
-
     "confirmation.title": "Thank you for your order.",
     "confirmation.paid": "Your payment is confirmed. A summary email has just been sent to you.",
     "confirmation.pending": "We're waiting for your payment confirmation. This page will update automatically.",
@@ -629,7 +586,6 @@
     "confirmation.nextText": "We're preparing your order and will email you when it ships.",
     "confirmation.notFound": "Order not found.",
     "confirmation.back": "Back to home",
-
     "footer.tagline": "Contemporary multifunctional furniture. Designed for homes where every inch counts.",
     "footer.shop": "Shop",
     "footer.help": "Help",
@@ -640,19 +596,21 @@
     "footer.privacy": "Privacy",
     "footer.rights": "All rights reserved.",
     "footer.renders": "Presentation visuals are computer-generated images.",
-
     "legal.pending": "This document is being finalised. For any question, please contact us.",
     "legal.legalNotice": "Legal notice",
     "legal.terms": "Terms of sale",
     "legal.privacy": "Privacy policy",
-
     "notFound.title": "Page not found",
     "notFound.text": "The page you're looking for doesn't exist or has moved.",
     "notFound.cta": "Back to home",
-
     "common.from": "from",
     "common.close": "Close",
     "common.loading": "Loading…",
-    "common.required": "required"
+    "common.required": "required",
+    "product.variantCount": "{n} colours",
+    "home.colors.eyebrow": "Colours",
+    "home.colors.title": "One silhouette, many moods.",
+    "home.colors.text": "Stripes, soft hues, deep tones or a leopard print: choose the colour that suits your interior.",
+    "home.colors.link": "See all colours"
   }
 }

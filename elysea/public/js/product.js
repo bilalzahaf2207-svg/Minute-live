@@ -7,38 +7,48 @@ const E = window.ELYSEA;
 const t = (k, v) => { let s = E.i18n[k] || k; if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); return s; };
 const money = (c) => new Intl.NumberFormat(E.intl, { style: 'currency', currency: E.currency, minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
 
-/* ---------------- Galerie ---------------- */
+/* ---------------- Galerie (filtrée par coloris) ---------------- */
 const slides = $$('[data-slide]');
 const thumbs = $$('[data-thumb]');
 const label = $('[data-gallery-label]');
-let index = 0;
+let index = Math.max(0, slides.findIndex((s) => s.classList.contains('is-active')));
+let currentVariant = document.querySelector('[data-buy-form] input[name=variant]:checked')?.value || '';
+const visible = () => slides.map((s, i) => i).filter((i) => !slides[i].dataset.variant || slides[i].dataset.variant === currentVariant);
 function show(i, focusThumb = false) {
-  index = (i + slides.length) % slides.length;
+  index = i;
   slides.forEach((s, k) => { s.classList.toggle('is-active', k === index); s.setAttribute('aria-hidden', String(k !== index)); });
   thumbs.forEach((b, k) => { b.classList.toggle('is-active', k === index); b.setAttribute('aria-selected', String(k === index)); });
   if (label) label.textContent = thumbs[index]?.getAttribute('aria-label') || '';
   thumbs[index]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   if (focusThumb) thumbs[index]?.focus();
 }
+function step(d) { const v = visible(); const p = v.indexOf(index); show(v[((p < 0 ? 0 : p) + d + v.length) % v.length]); }
+function filterGallery(variantId) {
+  currentVariant = variantId;
+  const v = visible();
+  thumbs.forEach((b, k) => (b.hidden = !v.includes(k)));
+  const own = v.find((k) => slides[k].dataset.variant === variantId);
+  show(own ?? v[0] ?? 0);
+}
 thumbs.forEach((b, k) => b.addEventListener('click', () => show(k)));
-$('[data-gallery-prev]')?.addEventListener('click', () => show(index - 1));
-$('[data-gallery-next]')?.addEventListener('click', () => show(index + 1));
+$('[data-gallery-prev]')?.addEventListener('click', () => step(-1));
+$('[data-gallery-next]')?.addEventListener('click', () => step(1));
 $('.gallery-thumbs')?.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1, true); }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1, true); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); thumbs[index]?.focus(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); thumbs[index]?.focus(); }
 });
 // balayage tactile
 const stage = $('[data-gallery-stage]');
 let sx = null;
 stage?.addEventListener('pointerdown', (e) => { sx = e.clientX; });
-stage?.addEventListener('pointerup', (e) => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1)); sx = null; });
+stage?.addEventListener('pointerup', (e) => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
 
 /* ---------------- Visionneuse plein écran ---------------- */
 const lb = $('[data-lightbox-root]');
 const lbStage = $('[data-lightbox-stage]');
 let lbIndex = 0, lbLast = null;
 function lbShow(i) {
-  lbIndex = (i + slides.length) % slides.length;
+  lbIndex = i;
   const pic = slides[lbIndex].querySelector('picture').cloneNode(true);
   const img = pic.querySelector('img');
   img.sizes = '100vw'; img.loading = 'eager';
@@ -49,12 +59,13 @@ function lbOpen(i) { lbLast = document.activeElement; lb.hidden = false; documen
 function lbClose() { lb.hidden = true; document.body.style.overflow = ''; lbLast?.focus(); }
 $$('[data-lightbox]').forEach((b) => b.addEventListener('click', (e) => { if (Math.abs((e.clientX || 0) - (sx ?? e.clientX)) > 10) return; lbOpen(+b.dataset.lightbox); }));
 $('[data-lightbox-close]')?.addEventListener('click', lbClose);
-$('[data-lightbox-prev]')?.addEventListener('click', () => lbShow(lbIndex - 1));
-$('[data-lightbox-next]')?.addEventListener('click', () => lbShow(lbIndex + 1));
+const lbStep = (d) => { const v = visible(); const p = v.indexOf(lbIndex); lbShow(v[((p < 0 ? 0 : p) + d + v.length) % v.length]); };
+$('[data-lightbox-prev]')?.addEventListener('click', () => lbStep(-1));
+$('[data-lightbox-next]')?.addEventListener('click', () => lbStep(1));
 lb?.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') lbClose();
-  if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
-  if (e.key === 'ArrowLeft') lbShow(lbIndex - 1);
+  if (e.key === 'ArrowRight') lbStep(1);
+  if (e.key === 'ArrowLeft') lbStep(-1);
 });
 lb?.addEventListener('click', (e) => { if (e.target === lb) lbClose(); });
 
@@ -78,7 +89,10 @@ if (form) {
     $$('[data-price-now]').forEach((el) => (el.textContent = money(v.price)));
     $$('[data-price-was]').forEach((el) => (el.textContent = v.compareAt ? money(v.compareAt) : ''));
     const sp = $('[data-sticky-price]'); if (sp) sp.textContent = money(v.price);
-    if (v.image) { const k = slides.findIndex((s) => s.querySelector('img')?.src.includes(`/${v.image}-`)); if (k >= 0) show(k); }
+    filterGallery(v.id);
+    window.__elyseaViewer?.setFabric?.(v.fabric);
+    // l'adresse reflète le coloris (partage, retour arrière)
+    const u = new URL(location.href); u.searchParams.set('coloris', v.id); history.replaceState(null, '', u);
   }
   form.addEventListener('change', (e) => { if (e.target.name === 'variant') refresh(); });
   $('[data-qty-dec]', form).addEventListener('click', () => { qty.value = Math.max(1, +qty.value - 1); });
@@ -125,6 +139,9 @@ if (root) {
     try {
       api = await mountViewer(root, { onState });
       window.__elyseaViewer = api;
+      const vf = document.querySelector('[data-buy-form]');
+      const sel = vf && JSON.parse(vf.dataset.variants).find((x) => x.id === vf.querySelector('input[name=variant]:checked')?.value);
+      if (sel) api.setFabric(sel.fabric);
       root.classList.add('is-live');
     } catch (err) {
       console.error(err);
@@ -137,7 +154,7 @@ if (root) {
   $$('[data-act]', root).forEach((b) => b.addEventListener('click', () => {
     if (!api) return;
     const s = api.state;
-    ({ mirror: () => api.setMirror(!s.mirror), pouf: () => api.setPouf(!s.pouf), rotate: () => api.setRotate(!s.rotate), fabric: () => api.setFabric(!s.fabric), reset: () => api.reset() })[b.dataset.act]();
+    ({ mirror: () => api.setMirror(!s.mirror), pouf: () => api.setPouf(!s.pouf), rotate: () => api.setRotate(!s.rotate), fabric: () => api.zoomFabric(!s.fabric), reset: () => api.reset() })[b.dataset.act]();
   }));
   // démarrage automatique sur ordinateur, à l'approche de la section
   const saveData = navigator.connection?.saveData;

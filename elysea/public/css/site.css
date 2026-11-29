@@ -220,7 +220,7 @@ main:focus { outline: none; }
 .zoomable.is-zooming .zoom-hint { opacity: 0; }
 
 /* ---------- Rail inspiration ---------- */
-.rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter) 24px; scrollbar-width: none; cursor: grab; }
+.rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: 0 var(--gutter) 24px; scrollbar-width: none; cursor: grab; }
 .rail::-webkit-scrollbar { display: none; }
 .rail.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .rail-card { flex: 0 0 min(62vw, 860px); scroll-snap-align: center; }
@@ -295,9 +295,6 @@ main:focus { outline: none; }
 .swatches { display: flex; gap: 12px; flex-wrap: wrap; }
 .swatch { position: relative; cursor: pointer; }
 .swatch input { position: absolute; opacity: 0; }
-.swatch span:not(.sr-only) { display: block; width: 44px; height: 44px; border-radius: 999px; background: repeating-linear-gradient(90deg, var(--a) 0 6px, var(--b) 6px 9px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); outline: 1px solid transparent; outline-offset: 3px; transition: outline-color .25s; }
-.swatch input:checked + span { outline-color: var(--ink); }
-.swatch input:focus-visible + span { outline: 2px solid var(--coffee); }
 .buy-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 999px; height: 52px; padding: 0 4px; }
 .qty input { width: 38px; text-align: center; border: 0; background: transparent; -moz-appearance: textfield; font-size: 1rem; }
@@ -589,3 +586,23 @@ details[open] > summary .faq-icon { transform: rotate(45deg); }
   .hero-slogan { margin: 12px 0 24px; }
   .hero-content { padding-bottom: 40px; }
 }
+
+/* ---------- Coloris ---------- */
+.swatches { gap: 10px; }
+.swatch .sw, .sw { display: block; width: 40px; height: 40px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); outline: 1px solid transparent; outline-offset: 3px; transition: outline-color .25s, transform .25s var(--ease); }
+.sw-stripes { background: repeating-linear-gradient(90deg, var(--a) 0 5px, var(--b) 5px 8px); }
+.sw-solid { background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--a) 70%, #fff) 0%, var(--a) 55%, color-mix(in srgb, var(--a) 80%, #000) 100%); }
+.sw-leopard { background: radial-gradient(circle at 25% 30%, var(--b) 0 3px, transparent 4px), radial-gradient(circle at 70% 25%, var(--b) 0 2.5px, transparent 3.5px), radial-gradient(circle at 55% 65%, var(--b) 0 3.5px, transparent 4.5px), radial-gradient(circle at 20% 75%, var(--b) 0 2px, transparent 3px), radial-gradient(circle at 85% 70%, var(--b) 0 2px, transparent 3px), var(--a); }
+.swatch:hover .sw { transform: scale(1.06); }
+.swatch input:checked + .sw { outline-color: var(--ink); }
+.swatch input:focus-visible + .sw { outline: 2px solid var(--coffee); }
+.variant-count { margin-left: 10px; font-size: .78rem; color: var(--muted); letter-spacing: .04em; text-transform: none; }
+.color-rail .color-card { flex: 0 0 min(26vw, 320px); scroll-snap-align: start; }
+.color-card .frame { background: #fff; }
+.color-card .frame img { object-fit: contain; }
+.color-card:hover .frame img { transform: scale(1.04); }
+.color-name { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-family: var(--serif); font-size: 1.3rem; }
+.color-name .sw { width: 22px; height: 22px; flex: none; }
+.gallery-slide picture img[src*="/img/products/"] { object-fit: contain; background: #fff; }
+.gallery-stage:has(.gallery-slide.is-active img[src*="/img/products/"]) { background: #fff; }
+@media (max-width: 900px) { .color-rail .color-card { flex-basis: 62vw; } }

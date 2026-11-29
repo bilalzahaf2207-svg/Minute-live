@@ -51,13 +51,14 @@ function sanitizeProduct(b, cur) {
   out.variants = (Array.isArray(b.variants) ? b.variants : []).slice(0, 30).map((v) => ({
     id: str(v.id, 60).toLowerCase().replace(/[^a-z0-9-]/g, '-') || crypto.randomBytes(3).toString('hex'),
     sku: str(v.sku, 60), name: loc(v.name, 80),
+    pattern: ['stripes', 'solid', 'leopard'].includes(v.pattern) ? v.pattern : 'stripes',
     swatch: (Array.isArray(v.swatch) ? v.swatch : []).slice(0, 2).map((c) => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : '#cccccc')),
     priceDelta: int(v.priceDelta, -1e7, 1e7), stock: int(v.stock, 0, 1e6), active: v.active !== false, image: str(v.image, 80)
   }));
   if (!out.variants.length) throw Object.assign(new Error('Au moins une variante est requise'), { status: 422 });
   out.gallery = (Array.isArray(b.gallery) ? b.gallery : []).slice(0, 40).map((g) => ({
     id: str(g.id, 80), src: /^\/(img|uploads)\/[\w\-/]+$/.test(g.src) ? g.src : '', widths: (g.widths || []).map((w) => int(w, 1, 4000)).slice(0, 5),
-    formats: (g.formats || []).filter((f) => ['avif', 'webp', 'jpg'].includes(f)), ratio: /^\d+\/\d+$/.test(g.ratio) ? g.ratio : '4/5', alt: loc(g.alt, 200), label: loc(g.label, 60)
+    formats: (g.formats || []).filter((f) => ['avif', 'webp', 'jpg'].includes(f)), variant: g.variant ? str(g.variant, 60) : undefined, ratio: /^\d+\/\d+$/.test(g.ratio) ? g.ratio : '4/5', alt: loc(g.alt, 200), label: loc(g.label, 60)
   })).filter((g) => g.src && g.widths.length && g.formats.length);
   out.dimensions = { width: int(b.dimensions?.width, 1, 1000), depth: int(b.dimensions?.depth, 1, 1000), height: int(b.dimensions?.height, 1, 1000), unit: 'cm' };
   out.logistics = { volume: loc(b.logistics?.volume, 40), grossWeight: loc(b.logistics?.grossWeight, 40) };

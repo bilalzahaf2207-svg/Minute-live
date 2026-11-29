@@ -150,6 +150,18 @@ function home(ctx) {
   </div>
 </section>`;
 
+  const prod = store.get('product');
+  const colorVariants = prod.variants.filter((v) => v.active !== false);
+  const colors = colorVariants.length > 1 ? `<section class="section colors-teaser">
+  <div class="container section-head section-head-row">
+    <div><p class="eyebrow reveal">${T('home.colors.eyebrow')}</p><h2 class="display reveal">${T('home.colors.title')}</h2></div>
+    <div><p class="lead reveal">${T('home.colors.text')}</p><a class="link-arrow reveal" href="${url('product', lang)}#buy">${T('home.colors.link')} ${icon('arrow')}</a></div>
+  </div>
+  <div class="rail color-rail" data-rail tabindex="0" aria-label="${T('home.colors.eyebrow')}">
+    ${colorVariants.map((v) => { const g = prod.gallery.find((x) => x.id === v.image); return `<a class="color-card" href="${url('product', lang)}?coloris=${encodeURIComponent(v.id)}#buy"><figure class="frame frame-square">${g ? picture(g, lang, { sizes: '(max-width: 900px) 62vw, 22vw' }) : ''}</figure><span class="color-name"><span class="sw sw-${e(v.pattern || 'stripes')}" style="--a:${e(v.swatch?.[0] || '#ccc')};--b:${e(v.swatch?.[1] || v.swatch?.[0] || '#999')}" aria-hidden="true"></span>${e(L(v.name, lang))}</span></a>`; }).join('')}
+  </div>
+</section>` : '';
+
   const materials = `<section class="section materials-teaser">
   <div class="container split split-reverse">
     <div class="split-media">
@@ -207,8 +219,14 @@ function home(ctx) {
     transparentHeader: true, bodyClass: 'page-home',
     preload: `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero', [800, 1400, 2400], 'avif')}" imagesizes="100vw" media="(min-width: 721px)"><link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero-portrait', [500, 750, 1000], 'avif')}" imagesizes="100vw" media="(max-width: 720px)">`,
     jsonld: [productJsonLd(ctx.req, lang)],
-    body: hero + concept + benefits + how + materials + inspiration + testi + cta
+    body: hero + concept + benefits + how + colors + materials + inspiration + testi + cta
   });
+}
+
+/** Pastille de coloris (rayures, uni ou léopard). */
+function swatch(v, lang, checked) {
+  const a = v.swatch?.[0] || '#cccccc', b = v.swatch?.[1] || a;
+  return `<label class="swatch" title="${e(L(v.name, lang))}"><input type="radio" name="variant" value="${e(v.id)}" data-name="${e(L(v.name, lang))}" ${checked ? 'checked' : ''}><span class="sw sw-${e(v.pattern || 'stripes')}" style="--a:${e(a)};--b:${e(b)}"></span><span class="sr-only">${e(L(v.name, lang))}</span></label>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -219,23 +237,28 @@ function product(ctx) {
   const p = store.get('product');
   const s = store.get('settings');
   const variants = p.variants.filter((v) => v.active !== false);
-  const v0 = variants[0];
+  // coloris présélectionné via ?coloris=… (liens depuis l'accueil, campagnes)
+  const wanted = new URL(ctx.req.url, 'http://x').searchParams.get('coloris');
+  const v0 = variants.find((v) => v.id === wanted) || variants[0];
   const pr = variantPricing(p, v0);
+  // galerie : images communes + images du coloris sélectionné (le JS filtre ensuite)
   const gallery = p.gallery;
+  const shown = (g) => !g.variant || g.variant === v0.id;
+  const first = Math.max(0, gallery.findIndex(shown));
   const faq = store.get('faq').slice(0, 5);
 
   const galleryHtml = `<div class="gallery" data-gallery>
   <div class="gallery-stage" data-gallery-stage>
-    ${gallery.map((g, i) => `<figure class="gallery-slide${i === 0 ? ' is-active' : ''}" data-slide="${i}" ${i ? 'aria-hidden="true"' : ''}>
-      <button class="gallery-zoom" type="button" data-lightbox="${i}" aria-label="${T('product.zoom')} — ${e(L(g.label, lang))}">${picture(g, lang, { sizes: '(max-width: 900px) 100vw, 58vw', eager: i === 0 })}</button>
+    ${gallery.map((g, i) => `<figure class="gallery-slide${i === first ? ' is-active' : ''}" data-slide="${i}" data-variant="${e(g.variant || '')}" ${i !== first ? 'aria-hidden="true"' : ''}>
+      <button class="gallery-zoom" type="button" data-lightbox="${i}" aria-label="${T('product.zoom')} — ${e(L(g.label, lang))}">${picture(g, lang, { sizes: '(max-width: 900px) 100vw, 58vw', eager: i === first })}</button>
     </figure>`).join('')}
     <button class="gallery-nav prev icon-btn" type="button" data-gallery-prev aria-label="${T('product.prev')}">${icon('arrowLeft')}</button>
     <button class="gallery-nav next icon-btn" type="button" data-gallery-next aria-label="${T('product.next')}">${icon('arrow')}</button>
-    <span class="gallery-label" data-gallery-label>${e(L(gallery[0]?.label, lang))}</span>
+    <span class="gallery-label" data-gallery-label>${e(L(gallery[first]?.label, lang))}</span>
     <a class="gallery-3d" href="#viewer">${icon('cube')} ${T('product.view3d')}</a>
   </div>
   <div class="gallery-thumbs" role="tablist" aria-label="${T('product.gallery')}">
-    ${gallery.map((g, i) => `<button class="thumb${i === 0 ? ' is-active' : ''}" type="button" role="tab" aria-selected="${i === 0}" data-thumb="${i}" aria-label="${e(L(g.label, lang))}">${picture({ ...g, widths: [g.widths[0]] }, lang, { sizes: '96px', alt: '' })}</button>`).join('')}
+    ${gallery.map((g, i) => `<button class="thumb${i === first ? ' is-active' : ''}" type="button" role="tab" aria-selected="${i === first}" data-thumb="${i}" data-variant="${e(g.variant || '')}" aria-label="${e(L(g.label, lang))}" ${shown(g) ? '' : 'hidden'}>${picture({ ...g, widths: [g.widths[0]] }, lang, { sizes: '96px', alt: '' })}</button>`).join('')}
   </div>
 </div>`;
 
@@ -243,7 +266,7 @@ function product(ctx) {
     : s.showLowStock && v.stock <= s.lowStockThreshold ? `<span class="stock low">${T('product.lowStock', { n: v.stock })}</span>`
     : `<span class="stock in">${T('product.inStock')}</span>`;
 
-  const variantData = variants.map((v) => { const x = variantPricing(p, v); return { id: v.id, stock: v.stock, price: x.price, compareAt: x.compareAt, image: v.image }; });
+  const variantData = variants.map((v) => { const x = variantPricing(p, v); return { id: v.id, stock: v.stock, price: x.price, compareAt: x.compareAt, image: v.image, fabric: { pattern: v.pattern || 'stripes', colors: v.swatch } }; });
 
   const buybox = `<div class="buybox" id="buy">
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="${url('home', lang)}">${T('nav.home')}</a><span>/</span><span aria-current="page">${T('product.breadcrumb')}</span></nav>
@@ -253,8 +276,8 @@ function product(ctx) {
   <div class="buy-price">${priceBlock(lang, { size: 'price-lg' })}<span class="tax-note">${T('product.taxIncluded')} · ${T('product.shippingCalculated')}</span></div>
   <form class="buy-form" data-buy-form data-variants='${e(JSON.stringify(variantData))}' data-low="${s.showLowStock ? s.lowStockThreshold : -1}">
     <fieldset class="variant-picker">
-      <legend>${T('product.variant')} <span data-variant-name>${e(L(v0.name, lang))}</span></legend>
-      <div class="swatches">${variants.map((v, i) => `<label class="swatch" title="${e(L(v.name, lang))}"><input type="radio" name="variant" value="${e(v.id)}" data-name="${e(L(v.name, lang))}" ${i === 0 ? 'checked' : ''}><span style="--a:${e(v.swatch?.[0] || '#ccc')};--b:${e(v.swatch?.[1] || v.swatch?.[0] || '#999')}"></span><span class="sr-only">${e(L(v.name, lang))}</span></label>`).join('')}</div>
+      <legend>${T('product.variant')} <span data-variant-name>${e(L(v0.name, lang))}</span>${variants.length > 1 ? `<small class="variant-count">${T('product.variantCount', { n: variants.length })}</small>` : ''}</legend>
+      <div class="swatches">${variants.map((v) => swatch(v, lang, v.id === v0.id)).join('')}</div>
     </fieldset>
     <div class="buy-row">
       <div class="qty" data-qty><button type="button" class="icon-btn" data-qty-dec aria-label="−">${icon('minus')}</button><input type="number" name="qty" value="1" min="1" max="${Math.max(1, Math.min(10, v0.stock))}" inputmode="numeric" aria-label="${T('product.quantity')}"><button type="button" class="icon-btn" data-qty-inc aria-label="+">${icon('plus')}</button></div>

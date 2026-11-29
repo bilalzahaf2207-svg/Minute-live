@@ -65,47 +65,93 @@ function stripeProfile(u) {
   return { inBeige, height: channel * 0.75 + rib * 0.25, channel };
 }
 
-let _fabricCache = null;
-export function fabricTextures() {
-  if (_fabricCache) return _fabricCache;
+/* Spécification d'un revêtement : { pattern: 'stripes'|'solid'|'leopard', colors: ['#rrggbb', '#rrggbb'] } */
+const DEFAULT_FABRIC = { pattern: 'stripes', colors: null };
+const hexRgb = (h) => { const n = parseInt(String(h).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+function fabricKey(spec) { return `${spec.pattern}:${(spec.colors || []).join(',')}`; }
+
+const _fabricCache = new Map();
+export function fabricTextures(spec = DEFAULT_FABRIC) {
+  const key = fabricKey(spec);
+  if (_fabricCache.has(key)) return _fabricCache.get(key);
   const W = 512, Hh = 512;
   const col = canvas(W, Hh), nrm = canvas(W, Hh), rgh = canvas(W, Hh);
   const cc = col.getContext('2d'), nc = nrm.getContext('2d'), rc = rgh.getContext('2d');
   const ci = cc.createImageData(W, Hh), ni = nc.createImageData(W, Hh), ri = rc.createImageData(W, Hh);
-  // une tuile = 2 paires de rayures (variation subtile entre elles)
-  const heights = new Float32Array(W);
-  const info = [];
-  for (let x = 0; x < W; x++) {
-    const u = (x / W) * 2;
-    const p = stripeProfile(u % 1);
-    heights[x] = p.height;
-    info.push(p);
-  }
+  const A = spec.colors?.[0] ? hexRgb(spec.colors[0]) : PALETTE.beige;
+  const B = spec.colors?.[1] ? hexRgb(spec.colors[1]) : spec.colors?.[0] ? hexRgb(spec.colors[0]) : PALETTE.brown;
+  const pattern = spec.pattern || 'stripes';
+
   // bruit de fibre déterministe
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const fiber = new Float32Array(W * Hh);
   for (let i = 0; i < fiber.length; i++) fiber[i] = rnd();
+
+  // relief (hauteur) et couleur par pixel selon le motif
+  const height = new Float32Array(W * Hh);
+  const mix = new Float32Array(W * Hh);   // 0 → couleur A, 1 → couleur B
+  const gloss = new Float32Array(W * Hh); // 0..1 : variation de lustre (velours)
+  if (pattern === 'stripes') {
+    for (let x = 0; x < W; x++) {
+      const p = stripeProfile(((x / W) * 2) % 1);
+      for (let y = 0; y < Hh; y++) { height[y * W + x] = p.height; mix[y * W + x] = p.inBeige ? 0 : 1; gloss[y * W + x] = p.channel; }
+    }
+  } else {
+    // velours : ondulations douces (lustre écrasé), périodiques pour un raccord parfait
+    const waves = Array.from({ length: 6 }, () => ({ fx: 1 + Math.floor(rnd() * 3), fy: 1 + Math.floor(rnd() * 3), ph: rnd() * 6.28, a: 0.3 + rnd() * 0.7 }));
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      let v = 0;
+      for (const w of waves) v += w.a * Math.sin((x / W) * w.fx * 6.283 + (y / Hh) * w.fy * 6.283 + w.ph);
+      gloss[y * W + x] = 0.5 + v / 6;
+      height[y * W + x] = 0.5 + v / 14;
+    }
+    if (pattern === 'leopard') {
+      // rosettes : anneaux irréguliers sombres autour d'un cœur légèrement plus foncé
+      for (let k = 0; k < 46; k++) {
+        const cx = rnd() * W, cy = rnd() * Hh, r = 14 + rnd() * 16, sq = 0.7 + rnd() * 0.5, rot = rnd() * 3.14;
+        const gaps = Array.from({ length: 3 }, () => rnd() * 6.28);
+        const R2 = Math.ceil(r * 1.6);
+        for (let dy = -R2; dy <= R2; dy++) for (let dx = -R2; dx <= R2; dx++) {
+          const ux = dx * Math.cos(rot) - dy * Math.sin(rot), uy = (dx * Math.sin(rot) + dy * Math.cos(rot)) / sq;
+          const d = Math.hypot(ux, uy) / r;
+          const ang = Math.atan2(uy, ux);
+          const px = ((Math.floor(cx + dx) % W) + W) % W, py = ((Math.floor(cy + dy) % Hh) + Hh) % Hh;
+          const i = py * W + px;
+          const ring = d > 0.72 && d < 1.0 + 0.12 * Math.sin(ang * 5 + k) && !gaps.some((g) => Math.abs(Math.atan2(Math.sin(ang - g), Math.cos(ang - g))) < 0.32);
+          if (ring) mix[i] = 1;
+          else if (d < 0.7) mix[i] = Math.max(mix[i], 0.28);
+        }
+      }
+      for (let k = 0; k < 120; k++) { // petites taches
+        const cx = rnd() * W, cy = rnd() * Hh, r = 2.5 + rnd() * 4;
+        for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+          if (Math.hypot(dx, dy) > r) continue;
+          mix[(((Math.floor(cy + dy) % Hh) + Hh) % Hh) * W + (((Math.floor(cx + dx) % W) + W) % W)] = 1;
+        }
+      }
+    }
+  }
+
   for (let y = 0; y < Hh; y++) {
     for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4;
-      const p = info[x];
-      const f = fiber[y * W + x] * 0.5 + fiber[y * W + ((x + 1) % W)] * 0.5;
-      const shade = 0.86 + 0.14 * p.channel + (f - 0.5) * 0.06;
-      const base = p.inBeige ? PALETTE.beige : PALETTE.brown;
-      ci.data[i] = Math.min(255, base[0] * shade);
-      ci.data[i + 1] = Math.min(255, base[1] * shade);
-      ci.data[i + 2] = Math.min(255, base[2] * shade);
+      const j = y * W + x, i = j * 4;
+      const f = fiber[j] * 0.5 + fiber[y * W + ((x + 1) % W)] * 0.5;
+      const g = gloss[j], m = mix[j];
+      const shade = pattern === 'stripes' ? 0.86 + 0.14 * g + (f - 0.5) * 0.06 : 0.84 + 0.2 * g + (f - 0.5) * 0.05;
+      for (let c = 0; c < 3; c++) ci.data[i + c] = Math.min(255, (A[c] * (1 - m) + B[c] * m) * shade);
       ci.data[i + 3] = 255;
-      const hl = heights[(x - 1 + W) % W], hr = heights[(x + 1) % W];
-      let dx = (hl - hr) * 3.2 + (f - 0.5) * 0.08;
-      let dy = (fiber[((y + 1) % Hh) * W + x] - fiber[y * W + x]) * 0.06;
+      const hl = height[y * W + ((x - 1 + W) % W)], hr = height[y * W + ((x + 1) % W)];
+      const hu = height[((y - 1 + Hh) % Hh) * W + x], hd = height[((y + 1) % Hh) * W + x];
+      const k = pattern === 'stripes' ? 3.2 : 1.2;
+      const dx = (hl - hr) * k + (f - 0.5) * 0.08;
+      const dy = (hu - hd) * (pattern === 'stripes' ? 0 : k) + (fiber[((y + 1) % Hh) * W + x] - fiber[j]) * 0.06;
       const len = Math.hypot(dx, dy, 1);
       ni.data[i] = ((dx / len) * 0.5 + 0.5) * 255;
       ni.data[i + 1] = ((dy / len) * 0.5 + 0.5) * 255;
       ni.data[i + 2] = ((1 / len) * 0.5 + 0.5) * 255;
       ni.data[i + 3] = 255;
-      const r = 0.78 + (1 - p.channel) * 0.18 + (f - 0.5) * 0.08;
+      const r = pattern === 'stripes' ? 0.78 + (1 - g) * 0.18 + (f - 0.5) * 0.08 : 0.62 + (1 - g) * 0.25 + (f - 0.5) * 0.08;
       ri.data[i] = ri.data[i + 1] = ri.data[i + 2] = Math.min(255, r * 255);
       ri.data[i + 3] = 255;
     }
@@ -118,8 +164,9 @@ export function fabricTextures() {
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
-  _fabricCache = { map: mk(col, true), normalMap: mk(nrm, false), roughnessMap: mk(rgh, false) };
-  return _fabricCache;
+  const out = { map: mk(col, true), normalMap: mk(nrm, false), roughnessMap: mk(rgh, false), pattern };
+  _fabricCache.set(key, out);
+  return out;
 }
 
 // Bouclé crème pour l'assise du pouf
@@ -159,21 +206,30 @@ function boucleTextures() {
   return _boucleCache;
 }
 
-function fabricMaterial(repeatU, heightM) {
-  const tx = fabricTextures();
-  const repV = heightM / 0.09; // tuile ≈ 9 cm de haut (bruit de fibre)
-  const clone = (t) => { const c = t.clone(); c.repeat.set(repeatU / 2, repV); c.needsUpdate = true; return c; };
-  return new THREE.MeshPhysicalMaterial({
-    map: clone(tx.map),
-    normalMap: clone(tx.normalMap),
-    normalScale: new THREE.Vector2(1.1, 1.1),
-    roughnessMap: clone(tx.roughnessMap),
-    roughness: 1,
-    metalness: 0,
-    sheen: 0.55,
-    sheenRoughness: 0.55,
-    sheenColor: new THREE.Color(0xf3e3cc)
-  });
+function applyFabric(mat, spec) {
+  const tx = fabricTextures(spec);
+  const { repeatU, heightM } = mat.userData;
+  // motifs non rayés : tuile carrée (≈ 7,2 cm) pour ne pas étirer le motif
+  const repV = tx.pattern === 'stripes' ? heightM / 0.09 : heightM / 0.072;
+  for (const k of ['map', 'normalMap', 'roughnessMap']) {
+    if (mat[k]) mat[k].dispose();
+    const c = tx[k].clone(); c.repeat.set(repeatU / 2, repV); c.needsUpdate = true;
+    mat[k] = c;
+  }
+  const velvet = tx.pattern !== 'stripes';
+  mat.normalScale.set(velvet ? 0.6 : 1.1, velvet ? 0.6 : 1.1);
+  mat.sheen = velvet ? 1 : 0.55;
+  mat.sheenRoughness = velvet ? 0.35 : 0.55;
+  mat.sheenColor.set(velvet ? (spec.colors?.[0] || '#f3e3cc') : 0xf3e3cc).lerp(new THREE.Color(0xffffff), velvet ? 0.45 : 0);
+  mat.needsUpdate = true;
+}
+
+function fabricMaterial(repeatU, heightM, spec, registry) {
+  const mat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 0, sheen: 0.55, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xf3e3cc), normalScale: new THREE.Vector2(1.1, 1.1) });
+  mat.userData = { repeatU, heightM };
+  applyFabric(mat, spec);
+  registry.push(mat);
+  return mat;
 }
 
 /* ------------------------------------------------------------------ */
@@ -201,6 +257,8 @@ function halfDiscShape(r, front = true) {
 export function createVanity(opts = {}) {
   const { R, plinth, alcoveTop, trayFloor, bodyTop, lid, poufH } = DIM;
   const shadows = opts.shadows !== false;
+  let fabricSpec = opts.fabric || DEFAULT_FABRIC;
+  const fabricMats = [];
   const root = new THREE.Group();
   root.name = 'ELYSEA_Vanity';
 
@@ -233,13 +291,13 @@ export function createVanity(opts = {}) {
 
   /* --- Corps : moitié arrière basse (0 → alcoveTop) ---------------- */
   const lowH = alcoveTop - plinth;
-  const back = new THREE.Mesh(openCylinder(R, lowH, Math.PI / 2, Math.PI), fabricMaterial(STRIPE_REPEAT_FULL / 2, lowH));
+  const back = new THREE.Mesh(openCylinder(R, lowH, Math.PI / 2, Math.PI), fabricMaterial(STRIPE_REPEAT_FULL / 2, lowH, fabricSpec, fabricMats));
   back.position.y = plinth + lowH / 2;
   add(back);
 
   /* --- Corps : partie haute pleine (alcoveTop → bodyTop) ------------ */
   const upH = bodyTop - alcoveTop;
-  const upper = new THREE.Mesh(openCylinder(R, upH, 0, Math.PI * 2), fabricMaterial(STRIPE_REPEAT_FULL, upH));
+  const upper = new THREE.Mesh(openCylinder(R, upH, 0, Math.PI * 2), fabricMaterial(STRIPE_REPEAT_FULL, upH, fabricSpec, fabricMats));
   upper.position.y = alcoveTop + upH / 2;
   add(upper);
 
@@ -307,7 +365,7 @@ export function createVanity(opts = {}) {
   lidG.position.set(0, 0, R - 0.012);        // recentre le plateau sur le cylindre
   hinge.add(lidG);
 
-  const lidSide = new THREE.Mesh(openCylinder(R, lid, 0, Math.PI * 2), fabricMaterial(STRIPE_REPEAT_FULL, lid));
+  const lidSide = new THREE.Mesh(openCylinder(R, lid, 0, Math.PI * 2), fabricMaterial(STRIPE_REPEAT_FULL, lid, fabricSpec, fabricMats));
   lidSide.position.y = lid / 2;
   add(lidSide, lidG);
   const lidTop = new THREE.Mesh(new THREE.CircleGeometry(R, 128), mats.cream);
@@ -342,10 +400,10 @@ export function createVanity(opts = {}) {
   const pr = R - 0.006;
   const seatT = 0.075;                      // coussin
   const baseH = poufH - seatT;
-  const poufSide = new THREE.Mesh(openCylinder(pr, baseH - 0.012, -Math.PI / 2, Math.PI), fabricMaterial(STRIPE_REPEAT_FULL / 2, baseH));
+  const poufSide = new THREE.Mesh(openCylinder(pr, baseH - 0.012, -Math.PI / 2, Math.PI), fabricMaterial(STRIPE_REPEAT_FULL / 2, baseH, fabricSpec, fabricMats));
   poufSide.position.y = 0.012 + (baseH - 0.012) / 2;
   add(poufSide, pouf);
-  const poufBack = new THREE.Mesh(new THREE.PlaneGeometry(2 * pr, baseH - 0.012), fabricMaterial(STRIPE_REPEAT_FULL * (2 * pr) / (2 * Math.PI * R), baseH));
+  const poufBack = new THREE.Mesh(new THREE.PlaneGeometry(2 * pr, baseH - 0.012), fabricMaterial(STRIPE_REPEAT_FULL * (2 * pr) / (2 * Math.PI * R), baseH, fabricSpec, fabricMats));
   poufBack.rotation.y = Math.PI;
   poufBack.position.set(0, 0.012 + (baseH - 0.012) / 2, 0.003);
   add(poufBack, pouf);
@@ -381,7 +439,19 @@ export function createVanity(opts = {}) {
     pouf.rotation.y = 0;
   }
 
+  const boucleBase = mats.boucle.color.clone();
+  /** Change le revêtement (coloris) : rayures, uni (velours) ou léopard. */
+  function setFabric(spec) {
+    fabricSpec = spec && spec.pattern ? spec : DEFAULT_FABRIC;
+    fabricMats.forEach((m) => applyFabric(m, fabricSpec));
+    // assise : bouclé crème sur les rayures, même teinte que le corps sinon
+    if (fabricSpec.pattern === 'stripes') mats.boucle.color.copy(boucleBase);
+    else mats.boucle.color.set(fabricSpec.colors?.[0] || '#cccccc').multiplyScalar(fabricSpec.pattern === 'leopard' ? 0.9 : 1);
+  }
+  if (opts.fabric) setFabric(opts.fabric);
+
   return {
+    setFabric,
     group: root,
     parts: { hinge, lid: lidG, mirror, pouf, tray: trayBottom, seat, upper },
     materials: mats,

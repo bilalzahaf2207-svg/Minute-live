@@ -140,5 +140,6 @@ export async function mountViewer(root, { onState } = {}) {
   resize();
   renderer.compile(scene, camera);
   wake();
-  return { setMirror, setPouf, setRotate, setFabric, reset, state, renderer, vanity, anims, camera, dispose: () => { mirror.dispose(); renderer.dispose(); } };
+  const setFabricSpec = (spec) => { vanity.setFabric(spec); wake(); };
+  return { setFabric: setFabricSpec, zoomFabric: setFabric, setMirror, setPouf, setRotate, reset, state, renderer, vanity, anims, camera, dispose: () => { mirror.dispose(); renderer.dispose(); } };
 }
