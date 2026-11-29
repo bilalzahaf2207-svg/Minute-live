@@ -232,7 +232,8 @@ await step('accueil : séquence cinématique (images chargées et avancement au 
 /* ------------------------------------------------------------------ */
 const glBrowser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const V = (page, fn, arg) => page.evaluate(fn, arg);
-const settle = (page, ms = 2600) => page.waitForTimeout(ms);
+// attend la fin de toutes les animations (indépendant de la vitesse de la machine)
+const settle = async (page, ms = 300) => { await page.waitForTimeout(ms); await page.waitForFunction(() => window.__elyseaViewer && window.__elyseaViewer.anims.size === 0, null, { timeout: 90000 }); await page.waitForTimeout(150); };
 async function openShowroom(opts) {
   const page = await glBrowser.newPage(opts);
   page.setDefaultTimeout(120000);
@@ -333,7 +334,7 @@ await step('3D : rotation, miroir, tabouret, configurations, vue éclatée, cote
   await page.click('[data-act="reset"]'); await settle(page);
   const s9 = await st();
   assert.deepEqual([s9.m, s9.p, s9.explode, s9.dims, s9.materials, s9.preset], [0, 0, false, false, false, 'closed']);
-  assert.deepEqual(errors, []);
+  assert.deepEqual(errors, [], errors.join(' | '));
   await page.close();
 });
 
@@ -366,7 +367,7 @@ await step('3D mobile : démarrage au toucher, commandes tactiles, double-tap, a
   assert.ok(await page.locator('[data-panel="materials"]').isVisible());
   await page.tap('[data-finish="bleu-nuit"]');
   assert.equal(await page.$eval('input[name=variant]:checked', (i) => i.value), 'bleu-nuit');
-  assert.deepEqual(errors, []);
+  assert.deepEqual(errors, [], errors.join(' | '));
   await page.close();
 });
 
@@ -378,7 +379,7 @@ await step('3D indisponible : repli élégant (image fixe + message), aucune err
   await page.click('[data-viewer-start]');
   await page.waitForSelector('[data-viewer-fallback]:not([hidden])');
   assert.ok(await page.locator('.viewer-poster img').isVisible());
-  assert.deepEqual(errors, []);
+  assert.deepEqual(errors, [], errors.join(' | '));
   await page.close();
 });
 await glBrowser.close();
