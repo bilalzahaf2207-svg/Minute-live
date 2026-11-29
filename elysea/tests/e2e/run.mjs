@@ -227,6 +227,162 @@ await step('accueil : séquence cinématique (images chargées et avancement au 
   await page.close();
 });
 
+/* ------------------------------------------------------------------ */
+/* Showroom 3D (WebGL logiciel SwiftShader)                            */
+/* ------------------------------------------------------------------ */
+const glBrowser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const V = (page, fn, arg) => page.evaluate(fn, arg);
+const settle = (page, ms = 2600) => page.waitForTimeout(ms);
+async function openShowroom(opts) {
+  const page = await glBrowser.newPage(opts);
+  page.setDefaultTimeout(120000);
+  const errors = watch(page);
+  await page.goto(s.base + '/fr/coiffeuse-elysea', { waitUntil: 'networkidle' });
+  await page.locator('#viewer').scrollIntoViewIfNeeded();
+  return { page, errors };
+}
+
+await step('3D : cotes du modèle conformes et vue éclatée sans interpénétration (contrôle géométrique)', async () => {
+  const { page } = await openShowroom({ viewport: { width: 1280, height: 800 } });
+  const issues = await V(page, async () => (await import('/js/3d/vanity-model.js')).checkGeometry());
+  assert.deepEqual(issues, []);
+  await page.close();
+});
+
+await step('3D : rotation, miroir, tabouret, configurations, vue éclatée, cotes, 13 finitions, recentrage', async () => {
+  const { page, errors } = await openShowroom({ viewport: { width: 1440, height: 900 } });
+  await page.waitForSelector('.viewer.is-live', { timeout: 180000 });
+  const st = () => V(page, () => { const a = window.__elyseaViewer; return { ...a.state, m: a.vanity.state.mirror, p: a.vanity.state.pouf, e: a.vanity.state.explode }; });
+  const cam = () => V(page, () => window.__elyseaViewer.camera.position.toArray());
+
+  // 1. rotation libre à la souris + rotation 360° automatique
+  const c = await page.locator('.viewer-canvas').boundingBox();
+  const before = await cam();
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+  await page.mouse.down(); await page.mouse.move(c.x + c.width / 2 + 220, c.y + c.height / 2 + 30, { steps: 8 }); await page.mouse.up();
+  await settle(page, 800);
+  const after = await cam();
+  assert.ok(Math.hypot(after[0] - before[0], after[2] - before[2]) > 0.3, 'la caméra tourne autour du meuble');
+  assert.ok(after[1] > 0.02, 'jamais sous le sol');
+  await page.click('[data-act="rotate"]'); assert.equal((await st()).rotate, true); await page.click('[data-act="rotate"]');
+
+  // 2. double-clic : recentrage
+  const c2 = await page.locator('.viewer-canvas').boundingBox(); // la page a pu défiler
+  await page.mouse.dblclick(c2.x + c2.width / 2, c2.y + c2.height / 2);
+  await page.waitForFunction(() => !window.__elyseaViewer.anims.has('camera'), null, { timeout: 60000 }); await settle(page, 400);
+  const home = await cam();
+  assert.ok(Math.hypot(home[0] - 1.55, home[1] - 1.1, home[2] - 2.0) < 0.05, `recentré sur le plan d’accueil (${home.map((x) => x.toFixed(2))})`);
+
+  // 3. miroir : ouverture complète puis fermeture
+  await page.click('[data-act="mirror"]'); await settle(page);
+  assert.equal((await st()).m, 1);
+  assert.match(await page.getAttribute('[data-act="mirror"]', 'aria-label'), /Refermer/);
+  await page.click('[data-act="mirror"]'); await settle(page);
+  assert.equal((await st()).m, 0);
+
+  // 4. tabouret : sortie puis rangement
+  await page.click('[data-act="pouf"]'); await settle(page);
+  assert.equal((await st()).p, 1);
+  await page.click('[data-act="pouf"]'); await settle(page);
+  assert.equal((await st()).p, 0);
+
+  // 5. configurations combinées
+  for (const [preset, m, p] of [['mirror', 1, 0], ['stool', 0, 1], ['open', 1, 1], ['closed', 0, 0]]) {
+    await page.click(`[data-preset="${preset}"]`); await settle(page);
+    const s1 = await st();
+    assert.deepEqual([s1.m, s1.p, s1.preset], [m, p, preset], preset);
+    assert.equal(await page.getAttribute(`[data-preset="${preset}"]`, 'aria-pressed'), 'true');
+  }
+
+  // 6. vue éclatée : collisions vérifiées pendant toute l'animation, 9 composants annotés
+  await page.click('[data-preset="technical"]');
+  for (let i = 0; i < 8; i++) { assert.deepEqual(await V(page, () => window.__elyseaViewer.collisions()), [], `étape ${i}`); await page.waitForTimeout(300); }
+  await settle(page, 1500);
+  assert.equal((await st()).e, 1);
+  assert.equal(await page.locator('.vlabel.part.is-shown').count(), 9);
+  assert.equal(await page.getAttribute('.viewer', 'data-mode'), 'explode');
+  assert.equal(await page.locator('[data-act="mirror"]').isHidden(), true, 'commandes contextuelles');
+
+  // 7. cotes : seules les 4 valeurs confirmées, vues techniques
+  await page.click('[data-act="dims"]'); await settle(page, 3200);
+  const dims = await page.$$eval('.vlabel.dim.is-shown', (els) => els.map((e) => e.textContent));
+  assert.deepEqual(dims.sort(), ['45 cm', '46 cm', '77 cm', 'Ø 63 cm'].sort());
+  assert.ok(!(await page.textContent('.viewer-labels')).includes('73'), 'la cote 73 cm n’est jamais tracée');
+  for (const v of ['front', 'back', 'side', 'top', 'threequarter', 'open']) {
+    await page.click(`[data-view="${v}"]`); await settle(page, 1800);
+    assert.equal(await page.getAttribute(`[data-view="${v}"]`, 'aria-pressed'), 'true', v);
+  }
+
+  // 8. matières : les 13 finitions s'appliquent au modèle et au formulaire d'achat
+  await page.click('[data-act="materials"]');
+  const finishes = await page.$$eval('[data-finish]', (els) => els.map((e) => e.dataset.finish));
+  assert.equal(finishes.length, 13);
+  const maps = new Set();
+  for (const f of finishes) {
+    await page.click(`[data-finish="${f}"]`);
+    assert.equal(await page.$eval('input[name=variant]:checked', (i) => i.value), f);
+    maps.add(await V(page, () => window.__elyseaViewer.vanity.parts.shell.material.map.uuid));
+  }
+  assert.equal(maps.size, 13, 'une texture distincte par finition');
+  await page.click('[data-focus="velvet"]'); await settle(page, 1800);
+  assert.equal((await st()).focus, 'velvet');
+  await page.click('[data-focus="wood"]'); await settle(page, 1800);
+  assert.equal((await st()).focus, 'wood');
+
+  // 9. réinitialisation
+  await page.click('[data-act="reset"]'); await settle(page);
+  const s9 = await st();
+  assert.deepEqual([s9.m, s9.p, s9.explode, s9.dims, s9.materials, s9.preset], [0, 0, false, false, false, 'closed']);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+await step('3D mobile : démarrage au toucher, commandes tactiles, double-tap, aucun débordement', async () => {
+  const { page, errors } = await openShowroom({ ...devices['iPhone 13'] });
+  // la 3D ne disparaît pas sur mobile : un geste sur une commande la lance
+  await page.tap('[data-preset="mirror"]');
+  await page.waitForSelector('.viewer.is-live', { timeout: 180000 });
+  await settle(page);
+  assert.equal(await V(page, () => window.__elyseaViewer.vanity.state.mirror), 1);
+  await page.tap('[data-act="pouf"]'); await settle(page);
+  assert.equal(await V(page, () => window.__elyseaViewer.vanity.state.pouf), 1);
+  // double-tap : recentrage (animation de caméra déclenchée)
+  // (événements tactiles envoyés d'un bloc : indépendant de la charge de la machine de test)
+  await page.waitForFunction(() => !window.__elyseaViewer.anims.has('camera'), null, { timeout: 60000 });
+  const recentred = await V(page, () => {
+    const c = document.querySelector('.viewer-canvas'), r = c.getBoundingClientRect();
+    const o = { pointerType: 'touch', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, pointerId: 7, isPrimary: true };
+    for (let i = 0; i < 2; i++) { c.dispatchEvent(new PointerEvent('pointerdown', o)); c.dispatchEvent(new PointerEvent('pointerup', o)); }
+    return window.__elyseaViewer.anims.has('camera');
+  });
+  assert.ok(recentred, 'double-tap → recentrage');
+  // commandes dans l'écran, cibles tactiles ≥ 40 px, pas de débordement horizontal
+  const bar = await page.locator('.viewer-controls').boundingBox();
+  assert.ok(bar.x >= 0 && bar.x + bar.width <= 390, 'barre dans l’écran');
+  const small = await page.$$eval('.viewer-controls .chip:not([hidden]), .preset', (els) => els.filter((e) => e.getBoundingClientRect().height < 34).length);
+  assert.equal(small, 0);
+  assert.equal(await V(page, () => document.documentElement.scrollWidth - innerWidth), 0);
+  await page.tap('[data-act="materials"]'); await settle(page, 1200);
+  assert.ok(await page.locator('[data-panel="materials"]').isVisible());
+  await page.tap('[data-finish="bleu-nuit"]');
+  assert.equal(await page.$eval('input[name=variant]:checked', (i) => i.value), 'bleu-nuit');
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+await step('3D indisponible : repli élégant (image fixe + message), aucune erreur', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
+  const errors = watch(page);
+  await page.goto(s.base + '/fr/coiffeuse-elysea', { waitUntil: 'networkidle' });
+  await page.click('[data-viewer-start]');
+  await page.waitForSelector('[data-viewer-fallback]:not([hidden])');
+  assert.ok(await page.locator('.viewer-poster img').isVisible());
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+await glBrowser.close();
+
 await browser.close();
 await s.stop();
 console.log(failures ? `\n${failures} échec(s)` : '\nTous les tests e2e passent.');

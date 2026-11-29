@@ -61,6 +61,38 @@ du code source.
 
 Bibliothèques GSAP et React Three Fiber **non ajoutées** : le site est rendu côté serveur en JavaScript natif ; les animations existantes (séquence, viewer, apparitions) sont déjà fluides et ces dépendances alourdiraient le chargement sans gain visible.
 
+## 1 ter. Expérience 3D — audit et refonte du showroom
+
+### Audit de l'existant
+| Point | Constat | Décision |
+|---|---|---|
+| Modèle | Fidèle à la fiche (Ø 63, H 77, pouf 46, assise 45, emprise < 0,5 m²), cotes non communiquées marquées « est. » dans le code, contrôle `checkGeometry()` | **Conservé**, découpé en composants séparables |
+| Mécanique | Miroir sur charnière arrière + vérin, pouf coulissant, sans interpénétration | Conservée ; séquencement caméra → plateau, fin de course amortie |
+| Vue éclatée | 3 blocs seulement (tambour, plateau, pouf) | **Refaite** : 9 composants (plateau, miroir, charnières, vérin, cerclage, compartiment, structure, assise, dossier), écartement progressif, annotations |
+| Interface | 12 boutons simultanés, aucune configuration prédéfinie | **Refaite** : 5 configurations, barre 360° · Miroir · Tabouret · Vue éclatée · Cotes · Matières · Reset, commandes contextuelles |
+| Cotes / vues | Face, côté, dessus ; cotes affichées d'un bloc | 6 vues (face, arrière, côté, dessus, trois-quarts, ouverte) ; cotes confirmées uniquement, apparition successive ; la cote 73 cm n'est jamais tracée |
+| Finitions | Changement via le formulaire d'achat seulement | Panneau « Matières » : 13 finitions sur le modèle (textures à motif réel : rayures, léopard, velours), synchronisées avec prix/stock ; gros plans velours et bois |
+| Caméra | Pas de recentrage, inertie qui déviait les transitions | Double-clic / double-tap pour recentrer, trajectoires en arc, inertie annulée pendant les vols |
+| Mobile | 3D lancée par un bouton, commandes serrées | Toute commande lance la 3D, libellés courts, cibles ≥ 34 px, aide tactile dédiée |
+| Performance | Résolution fixe | Qualité adaptative (résolution ajustée à la cadence mesurée), ombres douces VSM, rendu à la demande (0 image calculée au repos), libération GPU en quittant la page |
+| Repli | Message si WebGL absent | Conservé et testé (image fixe + message) |
+
+**Choix techniques :** Three.js natif conservé. React Three Fiber, Drei et GSAP ne sont pas ajoutés : le site n'utilise pas React (rendu serveur), et les interpolations natives suffisent. Le format GLB reste pris en charge : un modèle fabricant déposé dans l'admin remplace le modèle procédural.
+
+**Tests automatisés** (`npm run test:e2e`, WebGL logiciel) :
+- rotation à la souris et 360° ;
+- recentrage au double-clic ;
+- ouverture et fermeture du miroir ;
+- sortie et rangement du tabouret ;
+- 4 configurations combinées ;
+- vue éclatée avec contrôle de collision échantillonné pendant toute l'animation et 9 annotations ;
+- 4 cotes confirmées, sans la cote 73 cm ;
+- 6 vues ;
+- 13 finitions (texture distincte appliquée et formulaire synchronisé) ;
+- gros plans velours et bois, puis réinitialisation ;
+- mobile : démarrage au toucher, double-tap, cibles tactiles, aucun débordement ;
+- repli sans WebGL.
+
 ## 2. Feuille de route restante (non bloquante)
 
 - **P1 — Photos réelles** en intérieur (les mises en situation sont des images de synthèse, signalées comme telles).

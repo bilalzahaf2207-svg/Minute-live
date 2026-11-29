@@ -44,7 +44,8 @@ test('panier : la miniature et le nom suivent le coloris', async () => {
   const q = await s.req('POST', '/api/cart/quote', { items: [{ variantId: 'leopard', qty: 1 }, { variantId: 'vert-sauge', qty: 1 }], lang: 'fr' });
   assert.equal(q.json.lines.length, 2);
   assert.equal(q.json.lines[0].variantName, 'Léopard');
-  assert.equal(q.json.lines[0].image, '/img/products/leopard-640.webp');
+  // miniature : rendu du coloris sur le fond studio commun à tous les modèles
+  assert.equal(q.json.lines[0].image, '/img/renders/color-leopard-600.webp');
   assert.equal((await s.req('HEAD', q.json.lines[1].image)).status, 200);
 });
 

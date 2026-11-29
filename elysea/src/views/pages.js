@@ -368,26 +368,39 @@ ${specItems(p, lang)}
     <p class="lead reveal">${T('product.viewer.text')}</p>
   </div>
   <div class="container">
-    <div class="viewer" data-viewer data-model="${e(p.model3d || '')}" data-dims='${e(JSON.stringify({ diameter: p.dimensions.diameter, height: p.dimensions.height, stoolWidth: p.dimensions.stoolWidth, seatHeight: p.dimensions.seatHeight }))}'>
+    <div class="viewer" data-viewer data-mode="explore" data-model="${e(p.model3d || '')}" data-dims='${e(JSON.stringify({ diameter: p.dimensions.diameter, height: p.dimensions.height, stoolWidth: p.dimensions.stoolWidth, seatHeight: p.dimensions.seatHeight }))}'>
       <div class="viewer-poster">${render('studio-threequarter', lang, { sizes: '(max-width: 900px) 100vw, 80vw', alt: '' })}</div>
       <canvas class="viewer-canvas" aria-label="${e(L(p.name, lang))} — 3D"></canvas>
       <div class="viewer-loading" data-viewer-loading hidden><span class="spinner"></span>${T('product.viewer.loading')}</div>
       <button class="btn btn-light viewer-start" type="button" data-viewer-start>${icon('cube')} ${T('product.viewer.load')}</button>
+      <div class="viewer-presets" role="group" aria-label="${T('product.viewer.presets')}">
+        ${['closed', 'mirror', 'stool', 'open', 'technical'].map((k, i) => `<button type="button" class="preset" data-preset="${k}" aria-pressed="${k === 'closed'}"><span class="preset-num">0${i + 1}</span><span class="p-long">${T(`product.viewer.preset.${k}`)}</span><span class="p-short">${T(`product.viewer.presetShort.${k}`)}</span></button>`).join('')}
+      </div>
+      <div class="viewer-panel glass" data-panel="dims" role="group" aria-label="${T('product.viewer.views')}">
+        ${['front', 'back', 'side', 'top', 'threequarter', 'open'].map((k) => `<button type="button" class="chip chip-view" data-act="view" data-view="${k}" aria-label="${T(`product.viewer.${k === 'open' ? 'openView' : k}`)}" aria-pressed="false"><span>${T(`product.viewer.${k === 'open' ? 'openView' : k}`)}</span></button>`).join('')}
+      </div>
+      <div class="viewer-panel viewer-materials glass" data-panel="materials" role="group" aria-label="${T('product.viewer.materials')}">
+        <div class="materials-focus">
+          <button type="button" class="chip chip-view" data-act="focus" data-focus="velvet" aria-label="${T('product.viewer.velvet')}" aria-pressed="false"><span>${T('product.viewer.velvet')}</span></button>
+          <button type="button" class="chip chip-view" data-act="focus" data-focus="wood" aria-label="${T('product.viewer.wood')}" aria-pressed="false"><span>${T('product.viewer.wood')}</span></button>
+        </div>
+        <div class="materials-finishes">
+          <span class="finish-name" data-finish-name>${e(L(v0.name, lang))}</span>
+          <div class="finish-row">${variants.map((v) => `<button type="button" class="finish" data-finish="${e(v.id)}" aria-pressed="${v.id === v0.id}" aria-label="${e(L(v.name, lang))}" title="${e(L(v.name, lang))}"><span class="sw sw-${e(v.pattern || 'stripes')}" style="--a:${e(v.swatch?.[0] || '#ccc')};--b:${e(v.swatch?.[1] || v.swatch?.[0] || '#999')}"></span></button>`).join('')}</div>
+        </div>
+      </div>
       <div class="viewer-controls glass" role="toolbar" aria-label="3D">
-        <button type="button" class="chip" data-act="mirror" aria-label="${T('product.viewer.mirror')}" aria-pressed="false">${icon('mirror')}<span>${T('product.viewer.mirror')}</span></button>
-        <button type="button" class="chip" data-act="pouf" aria-label="${T('product.viewer.pouf')}" aria-pressed="false">${icon('seat')}<span>${T('product.viewer.pouf')}</span></button>
-        <button type="button" class="chip" data-act="rotate" aria-label="${T('product.viewer.rotate')}" aria-pressed="false">${icon('rotate')}<span>${T('product.viewer.rotate')}</span></button>
-        <button type="button" class="chip" data-act="fabric" aria-label="${T('product.viewer.fabric')}" aria-pressed="false">${icon('zoom')}<span>${T('product.viewer.fabric')}</span></button>
+        <button type="button" class="chip" data-act="rotate" aria-label="${T('product.viewer.rotate')}" aria-pressed="false">${icon('rotate')}<span>360°</span></button>
+        <button type="button" class="chip" data-act="mirror" data-hide-in="explode dims" aria-label="${T('product.viewer.mirror')}" aria-pressed="false">${icon('mirror')}<span>${T('product.viewer.mirrorShort')}</span></button>
+        <button type="button" class="chip" data-act="pouf" data-hide-in="explode dims" aria-label="${T('product.viewer.pouf')}" aria-pressed="false">${icon('seat')}<span>${T('product.viewer.poufShort')}</span></button>
         <span class="chip-sep" aria-hidden="true"></span>
         <button type="button" class="chip" data-act="explode" aria-label="${T('product.viewer.explode')}" aria-pressed="false">${icon('layers')}<span>${T('product.viewer.explode')}</span></button>
         <button type="button" class="chip" data-act="dims" aria-label="${T('product.viewer.dims')}" aria-pressed="false">${icon('ruler')}<span>${T('product.viewer.dims')}</span></button>
+        <button type="button" class="chip" data-act="materials" aria-label="${T('product.viewer.materials')}" aria-pressed="false">${icon('zoom')}<span>${T('product.viewer.materials')}</span></button>
         <span class="chip-sep" aria-hidden="true"></span>
-        <button type="button" class="chip chip-view" data-act="front" aria-label="${T('product.viewer.front')}" data-view="front" aria-pressed="false"><span>${T('product.viewer.front')}</span></button>
-        <button type="button" class="chip chip-view" data-act="side" aria-label="${T('product.viewer.side')}" data-view="side" aria-pressed="false"><span>${T('product.viewer.side')}</span></button>
-        <button type="button" class="chip chip-view" data-act="top" aria-label="${T('product.viewer.top')}" data-view="top" aria-pressed="false"><span>${T('product.viewer.top')}</span></button>
         <button type="button" class="chip chip-icon" data-act="reset" aria-label="${T('product.viewer.reset')}">${icon('reset')}</button>
       </div>
-      <p class="viewer-hint">${T('product.viewer.hint')}</p>
+      <p class="viewer-hint"><span class="hint-mouse">${T('product.viewer.hint')}</span><span class="hint-touch">${T('product.viewer.hintTouch')}</span></p>
       <p class="viewer-fallback" data-viewer-fallback hidden>${T('product.viewer.fallback')}</p>
     </div>
     <p class="fineprint center">${T('product.viewer.disclaimer')}</p>

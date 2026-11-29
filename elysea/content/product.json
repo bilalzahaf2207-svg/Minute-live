@@ -59,7 +59,7 @@
       "priceDelta": 0,
       "stock": 12,
       "active": true,
-      "image": "photo-rayures-cafe"
+      "image": "color-rayures-beige-cafe"
     },
     {
       "id": "rayures-bleu-ciel",
@@ -76,7 +76,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-rayures-bleu-ciel"
+      "image": "color-rayures-bleu-ciel"
     },
     {
       "id": "rayures-terracotta",
@@ -93,7 +93,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-rayures-terracotta"
+      "image": "color-rayures-terracotta"
     },
     {
       "id": "gris-perle",
@@ -110,7 +110,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-gris-perle"
+      "image": "color-gris-perle"
     },
     {
       "id": "vert-sauge",
@@ -127,7 +127,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-vert-sauge"
+      "image": "color-vert-sauge"
     },
     {
       "id": "rose-poudre",
@@ -144,7 +144,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-rose-poudre"
+      "image": "color-rose-poudre"
     },
     {
       "id": "bleu-glacier",
@@ -161,7 +161,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-bleu-glacier"
+      "image": "color-bleu-glacier"
     },
     {
       "id": "camel",
@@ -178,7 +178,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-camel"
+      "image": "color-camel"
     },
     {
       "id": "gris-anthracite",
@@ -195,7 +195,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-gris-anthracite"
+      "image": "color-gris-anthracite"
     },
     {
       "id": "bleu-nuit",
@@ -212,7 +212,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-bleu-nuit"
+      "image": "color-bleu-nuit"
     },
     {
       "id": "bordeaux",
@@ -229,7 +229,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-bordeaux"
+      "image": "color-bordeaux"
     },
     {
       "id": "leopard",
@@ -246,7 +246,7 @@
       "priceDelta": 0,
       "stock": 10,
       "active": true,
-      "image": "photo-leopard"
+      "image": "color-leopard"
     }
   ],
   "gallery": [
@@ -266,8 +266,8 @@
       "ratio": "1/1",
       "variant": "creme",
       "alt": {
-        "fr": "Coiffeuse ELYSÉA crème blanc, miroir ouvert, sur fond blanc",
-        "en": "ELYSÉA vanity in cream white, mirror open, on a white background"
+        "fr": "Coiffeuse ELYSÉA crème blanc, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in cream white, mirror open, on a studio backdrop — computer-generated image"
       },
       "label": {
         "fr": "Crème blanc",
@@ -515,6 +515,294 @@
       }
     },
     {
+      "id": "color-rayures-beige-cafe",
+      "src": "/img/renders/color-rayures-beige-cafe",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rayures-beige-cafe",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rayures beige & café, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in beige & coffee stripes, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Rayures beige & café",
+        "en": "Beige & coffee stripes"
+      }
+    },
+    {
+      "id": "color-rayures-bleu-ciel",
+      "src": "/img/renders/color-rayures-bleu-ciel",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rayures-bleu-ciel",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rayures bleu ciel, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in sky blue stripes, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Rayures bleu ciel",
+        "en": "Sky blue stripes"
+      }
+    },
+    {
+      "id": "color-rayures-terracotta",
+      "src": "/img/renders/color-rayures-terracotta",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rayures-terracotta",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rayures terracotta, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in terracotta stripes, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Rayures terracotta",
+        "en": "Terracotta stripes"
+      }
+    },
+    {
+      "id": "color-gris-perle",
+      "src": "/img/renders/color-gris-perle",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "gris-perle",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris gris perle, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in pearl grey, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Gris perle",
+        "en": "Pearl grey"
+      }
+    },
+    {
+      "id": "color-vert-sauge",
+      "src": "/img/renders/color-vert-sauge",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "vert-sauge",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris vert sauge, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in sage green, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Vert sauge",
+        "en": "Sage green"
+      }
+    },
+    {
+      "id": "color-rose-poudre",
+      "src": "/img/renders/color-rose-poudre",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "rose-poudre",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris rose poudré, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in dusty pink, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Rose poudré",
+        "en": "Dusty pink"
+      }
+    },
+    {
+      "id": "color-bleu-glacier",
+      "src": "/img/renders/color-bleu-glacier",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "bleu-glacier",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris bleu glacier, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in glacier blue, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Bleu glacier",
+        "en": "Glacier blue"
+      }
+    },
+    {
+      "id": "color-camel",
+      "src": "/img/renders/color-camel",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "camel",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris camel, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in camel, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Camel",
+        "en": "Camel"
+      }
+    },
+    {
+      "id": "color-gris-anthracite",
+      "src": "/img/renders/color-gris-anthracite",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "gris-anthracite",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris gris anthracite, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in charcoal grey, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Gris anthracite",
+        "en": "Charcoal grey"
+      }
+    },
+    {
+      "id": "color-bleu-nuit",
+      "src": "/img/renders/color-bleu-nuit",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "bleu-nuit",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris bleu nuit, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in midnight blue, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Bleu nuit",
+        "en": "Midnight blue"
+      }
+    },
+    {
+      "id": "color-bordeaux",
+      "src": "/img/renders/color-bordeaux",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "bordeaux",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris bordeaux, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in burgundy, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Bordeaux",
+        "en": "Burgundy"
+      }
+    },
+    {
+      "id": "color-leopard",
+      "src": "/img/renders/color-leopard",
+      "widths": [
+        600,
+        1000,
+        1600
+      ],
+      "formats": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "ratio": "1/1",
+      "variant": "leopard",
+      "alt": {
+        "fr": "Coiffeuse ELYSÉA coloris léopard, miroir ouvert, sur fond studio — image de synthèse",
+        "en": "ELYSÉA vanity in leopard, mirror open, on a studio backdrop — computer-generated image"
+      },
+      "label": {
+        "fr": "Léopard",
+        "en": "Leopard"
+      }
+    },
+    {
       "id": "photo-rayures-cafe",
       "src": "/img/products/rayures-cafe",
       "widths": [
@@ -534,8 +822,8 @@
         "en": "ELYSÉA vanity in beige & coffee stripes, mirror open"
       },
       "label": {
-        "fr": "Rayures beige & café",
-        "en": "Beige & coffee stripes"
+        "fr": "Rayures beige & café — photo fournisseur",
+        "en": "Beige & coffee stripes — supplier photo"
       }
     },
     {
@@ -558,8 +846,8 @@
         "en": "ELYSÉA vanity in sky blue stripes, mirror open"
       },
       "label": {
-        "fr": "Rayures bleu ciel",
-        "en": "Sky blue stripes"
+        "fr": "Rayures bleu ciel — photo fournisseur",
+        "en": "Sky blue stripes — supplier photo"
       }
     },
     {
@@ -582,8 +870,8 @@
         "en": "ELYSÉA vanity in terracotta stripes, mirror open"
       },
       "label": {
-        "fr": "Rayures terracotta",
-        "en": "Terracotta stripes"
+        "fr": "Rayures terracotta — photo fournisseur",
+        "en": "Terracotta stripes — supplier photo"
       }
     },
     {
@@ -606,8 +894,8 @@
         "en": "ELYSÉA vanity in pearl grey, mirror open"
       },
       "label": {
-        "fr": "Gris perle",
-        "en": "Pearl grey"
+        "fr": "Gris perle — photo fournisseur",
+        "en": "Pearl grey — supplier photo"
       }
     },
     {
@@ -630,8 +918,8 @@
         "en": "ELYSÉA vanity in sage green, mirror open"
       },
       "label": {
-        "fr": "Vert sauge",
-        "en": "Sage green"
+        "fr": "Vert sauge — photo fournisseur",
+        "en": "Sage green — supplier photo"
       }
     },
     {
@@ -654,8 +942,8 @@
         "en": "ELYSÉA vanity in dusty pink, mirror open"
       },
       "label": {
-        "fr": "Rose poudré",
-        "en": "Dusty pink"
+        "fr": "Rose poudré — photo fournisseur",
+        "en": "Dusty pink — supplier photo"
       }
     },
     {
@@ -678,8 +966,8 @@
         "en": "ELYSÉA vanity in glacier blue, mirror open"
       },
       "label": {
-        "fr": "Bleu glacier",
-        "en": "Glacier blue"
+        "fr": "Bleu glacier — photo fournisseur",
+        "en": "Glacier blue — supplier photo"
       }
     },
     {
@@ -702,8 +990,8 @@
         "en": "ELYSÉA vanity in camel, mirror open"
       },
       "label": {
-        "fr": "Camel",
-        "en": "Camel"
+        "fr": "Camel — photo fournisseur",
+        "en": "Camel — supplier photo"
       }
     },
     {
@@ -726,8 +1014,8 @@
         "en": "ELYSÉA vanity in charcoal grey, mirror open"
       },
       "label": {
-        "fr": "Gris anthracite",
-        "en": "Charcoal grey"
+        "fr": "Gris anthracite — photo fournisseur",
+        "en": "Charcoal grey — supplier photo"
       }
     },
     {
@@ -750,8 +1038,8 @@
         "en": "ELYSÉA vanity in charcoal grey, lid closed"
       },
       "label": {
-        "fr": "Gris anthracite — fermée",
-        "en": "Charcoal grey — closed"
+        "fr": "Gris anthracite — fermée — photo fournisseur",
+        "en": "Charcoal grey — closed — supplier photo"
       }
     },
     {
@@ -774,8 +1062,8 @@
         "en": "ELYSÉA vanity in midnight blue, mirror open"
       },
       "label": {
-        "fr": "Bleu nuit",
-        "en": "Midnight blue"
+        "fr": "Bleu nuit — photo fournisseur",
+        "en": "Midnight blue — supplier photo"
       }
     },
     {
@@ -798,8 +1086,8 @@
         "en": "ELYSÉA vanity in burgundy, mirror open"
       },
       "label": {
-        "fr": "Bordeaux",
-        "en": "Burgundy"
+        "fr": "Bordeaux — photo fournisseur",
+        "en": "Burgundy — supplier photo"
       }
     },
     {
@@ -822,8 +1110,8 @@
         "en": "ELYSÉA vanity in leopard, mirror open"
       },
       "label": {
-        "fr": "Léopard",
-        "en": "Leopard"
+        "fr": "Léopard — photo fournisseur",
+        "en": "Leopard — supplier photo"
       }
     }
   ],

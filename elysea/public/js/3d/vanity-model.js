@@ -314,9 +314,10 @@ export function createVanity(opts = {}) {
   under.rotation.x = Math.PI / 2; under.position.y = D.apronBottom + 0.0015;
   const ring = add(new THREE.Mesh(lathe(roundedProfile(D.ringInner, D.apronR - 0.001, ringBottom, D.H, 0.006, 4)), mats.wood), drum);
   ring.name = 'ring';
-  const tray = add(new THREE.Mesh(new THREE.CylinderGeometry(D.ringInner - 0.004, D.ringInner - 0.004, ringBottom - D.trayFloor, 96, 1, true), fabricLining), drum, false, true);
+  const trayGroup = new THREE.Group(); trayGroup.name = 'compartment'; drum.add(trayGroup);
+  const tray = add(new THREE.Mesh(new THREE.CylinderGeometry(D.ringInner - 0.004, D.ringInner - 0.004, ringBottom - D.trayFloor, 96, 1, true), fabricLining), trayGroup, false, true);
   tray.position.y = (ringBottom + D.trayFloor) / 2;
-  const trayFloor = add(new THREE.Mesh(new THREE.CircleGeometry(D.ringInner - 0.004, 96), fabricLining), drum, false, true);
+  const trayFloor = add(new THREE.Mesh(new THREE.CircleGeometry(D.ringInner - 0.004, 96), fabricLining), trayGroup, false, true);
   trayFloor.rotation.x = -Math.PI / 2; trayFloor.position.y = D.trayFloor;
   trayFloor.name = 'tray';
 
@@ -332,7 +333,8 @@ export function createVanity(opts = {}) {
   const notch = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.0065, 0.05, 4, 12), mats.woodEdge), lid, false, true);
   notch.rotation.z = Math.PI / 2; notch.scale.set(1, 0.35, 1); notch.position.set(0, -0.0006, D.lidR - 0.035);
   // miroir sur la face inférieure, cadre bois foncé de 2 cm
-  const mirror = add(new THREE.Mesh(new THREE.CircleGeometry(D.lidR - 0.02, 128), mats.mirror), lid, false, false);
+  const mirrorGroup = new THREE.Group(); mirrorGroup.name = 'mirrorGroup'; lid.add(mirrorGroup);
+  const mirror = add(new THREE.Mesh(new THREE.CircleGeometry(D.lidR - 0.02, 128), mats.mirror), mirrorGroup, false, false);
   mirror.rotation.x = Math.PI / 2; mirror.position.y = -D.lidT - 0.0025;
   mirror.name = 'mirror';
   // charnières arrière
@@ -382,7 +384,7 @@ export function createVanity(opts = {}) {
   for (let y = 0.03; y < D.backH - 0.03; y += 0.06) edge.push(new THREE.Vector3(rp * Math.sin(a0), y, rp * Math.cos(a0)));
   for (let i = 0; i <= 40; i++) { const a = a0 + ((a1 - a0) * i) / 40; edge.push(new THREE.Vector3(rp * Math.sin(a), D.backH - 0.006, rp * Math.cos(a))); }
   for (let y = D.backH - 0.03; y > 0.03; y -= 0.06) edge.push(new THREE.Vector3(rp * Math.sin(a1), y, rp * Math.cos(a1)));
-  add(tubeAlong(edge, 0.0036, piping), pouf);
+  const backPiping = add(tubeAlong(edge, 0.0036, piping), pouf);
   for (const [x, z] of [[-0.12, D.seatCZ - 0.1], [0.12, D.seatCZ - 0.1], [0, D.R - 0.02]]) {
     const g = add(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.008, 12), mats.glide), pouf);
     g.position.set(x, 0.004, z);
@@ -413,12 +415,29 @@ export function createVanity(opts = {}) {
   }
   function placePouf() { pouf.position.set(0, 0, D.poufTravel * ease(state.pouf) + 0.22 * ease(state.explode)); }
   function setPouf(t) { state.pouf = THREE.MathUtils.clamp(t, 0, 1); placePouf(); }
-  /** Vue éclatée : tambour soulevé, plateau au-dessus, pouf avancé. */
+  /**
+   * Vue éclatée : chaque composant s'écarte selon son axe de montage,
+   * en conservant orientation et position relative (aucune interpénétration) :
+   * tambour ↑, cerclage ↑, compartiment ↑ (hors du bandeau), charnières ↑,
+   * plateau ↑ au-dessus des charnières, miroir ↓ sous le plateau,
+   * pouf → avant, assise ↑, dossier → avant.
+   */
+  const EX = { drum: 0.22, ring: 0.11, tray: 0.05, hinge: 0.14, lid: 0.07, mirror: -0.04, pouf: 0.24, seat: 0.11, back: 0.1 };
   function setExplode(t) {
     state.explode = THREE.MathUtils.clamp(t, 0, 1);
     const e = ease(state.explode);
-    drum.position.y = 0.26 * e;
-    lid.position.y = 0.16 * e;
+    // ordre d'apparition légèrement décalé : lecture du montage
+    const st = (a) => ease(THREE.MathUtils.clamp((state.explode - a) / (1 - a), 0, 1));
+    drum.position.y = EX.drum * e;
+    ring.position.y = EX.ring * st(0.1);
+    trayGroup.position.y = EX.tray * st(0.15);
+    hinge.position.y = D.H + EX.hinge * st(0.2);
+    lid.position.y = EX.lid * st(0.3);
+    mirrorGroup.position.y = EX.mirror * st(0.4);
+    cushion.position.y = sideTop + 0.018 + EX.seat * st(0.25);
+    pip.position.y = sideTop + 0.004 + EX.seat * st(0.25);
+    back.position.z = EX.back * st(0.3);
+    backPiping.position.z = back.position.z;
     placePouf();
     updateStrut();
   }
@@ -447,7 +466,7 @@ export function createVanity(opts = {}) {
 
   return {
     group: root,
-    parts: { hinge, lid, mirror, pouf, drum, shell, back, seat: cushion, tray: trayFloor, apron, ring, strut: strutBody },
+    parts: { hinge, lid, mirror, mirrorGroup, pouf, drum, shell, back, seat: cushion, tray: trayFloor, trayGroup, apron, ring, strut: strutBody },
     materials: mats,
     state,
     setMirror, setPouf, setExplode,
@@ -476,6 +495,12 @@ export function checkGeometry(D = DIM) {
   if (D.trayFloor <= D.apronBottom) issues.push('Compartiment plus profond que le tambour');
   if (D.seatCZ + D.seatR > D.R - D.backT + 1e-6) issues.push('Assise en collision avec le dossier');
   if (Math.hypot(D.seatR, D.seatCZ) > D.R - D.shellT) issues.push('Assise en collision avec la coque');
+  // vue éclatée : écarts verticaux positifs entre pièces empilées
+  const ex = { drum: 0.22, ring: 0.11, tray: 0.05, hinge: 0.14, lid: 0.07, mirror: -0.04 };
+  if (D.apronBottom + ex.drum <= D.H - 0.008) issues.push('Vue éclatée : tambour en collision avec la coque');
+  if (D.H - D.ringH + ex.ring <= D.H + ex.tray) issues.push('Vue éclatée : compartiment en collision avec le cerclage');
+  if (D.H + ex.hinge - D.lidT - 0.0025 <= D.H + ex.ring) issues.push('Vue éclatée : charnières en collision avec le cerclage');
+  if (D.H + ex.hinge + ex.lid + ex.mirror - D.lidT - 0.0025 <= D.H + ex.hinge + 0.005) issues.push('Vue éclatée : miroir en collision avec les charnières');
   const front = (D.R - D.shellT) * Math.cos(D.openHalf);
   if (D.seatCZ - D.seatR + D.poufTravel < front) issues.push('Course du pouf insuffisante');
   return issues;

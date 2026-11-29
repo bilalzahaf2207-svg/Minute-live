@@ -126,51 +126,97 @@ if (form) {
   }
 }
 
-/* ---------------- Viewer 3D ---------------- */
+/* ---------------- Viewer 3D (showroom) ---------------- */
 const root = $('[data-viewer]');
 if (root) {
-  let api = null, loading = false;
+  let api = null, loading = null;
   const startBtn = $('[data-viewer-start]', root);
+  const buyForm = document.querySelector('[data-buy-form]');
   const labels = {
     mirror: (s) => t(s.mirror ? 'product.viewer.mirrorClose' : 'product.viewer.mirror'),
     pouf: (s) => t(s.pouf ? 'product.viewer.poufIn' : 'product.viewer.pouf'),
     rotate: (s) => t(s.rotate ? 'product.viewer.stop' : 'product.viewer.rotate')
   };
   function onState(s) {
+    root.dataset.mode = s.mode;
     $$('[data-act]', root).forEach((b) => {
       const k = b.dataset.act;
-      if (b.dataset.view) b.setAttribute('aria-pressed', String(s.view === b.dataset.view));
-      else if (k in s) b.setAttribute('aria-pressed', String(!!s[k]));
-      if (labels[k]) { const span = b.querySelector('span'); if (span) span.textContent = labels[k](s); b.setAttribute('aria-label', labels[k](s)); }
+      let on = false;
+      if (k === 'view') on = s.view === b.dataset.view;
+      else if (k === 'focus') on = s.focus === b.dataset.focus;
+      else if (k in s) on = !!s[k];
+      if (k !== 'reset') b.setAttribute('aria-pressed', String(on));
+      if (labels[k]) b.setAttribute('aria-label', labels[k](s));
+      // commandes contextuelles : masquées quand elles n'ont pas de sens dans le mode courant
+      b.hidden = (b.dataset.hideIn || '').split(' ').includes(s.mode);
     });
+    $$('[data-preset]', root).forEach((b) => b.setAttribute('aria-pressed', String(s.preset === b.dataset.preset)));
   }
-  async function start() {
-    if (api || loading) return;
-    loading = true;
-    const { webglAvailable, mountViewer } = await import('./3d/viewer.js');
-    if (!webglAvailable()) { $('[data-viewer-fallback]', root).hidden = false; startBtn.hidden = true; return; }
-    root.classList.add('is-loading'); $('[data-viewer-loading]', root).hidden = false;
-    try {
-      api = await mountViewer(root, { onState });
-      window.__elyseaViewer = api;
-      const vf = document.querySelector('[data-buy-form]');
-      const sel = vf && JSON.parse(vf.dataset.variants).find((x) => x.id === vf.querySelector('input[name=variant]:checked')?.value);
-      if (sel) api.setFabric(sel.fabric);
-      root.classList.add('is-live');
-    } catch (err) {
-      console.error(err);
-      $('[data-viewer-fallback]', root).hidden = false;
-    } finally {
-      root.classList.remove('is-loading'); $('[data-viewer-loading]', root).hidden = true; loading = false;
-    }
+  function currentFabric() {
+    if (!buyForm) return null;
+    const id = buyForm.querySelector('input[name=variant]:checked')?.value;
+    return JSON.parse(buyForm.dataset.variants).find((x) => x.id === id) || null;
+  }
+  function start() {
+    if (api) return Promise.resolve(api);
+    if (loading) return loading;
+    loading = (async () => {
+      const { webglAvailable, mountViewer } = await import('./3d/viewer.js');
+      if (!webglAvailable()) { $('[data-viewer-fallback]', root).hidden = false; startBtn.hidden = true; root.classList.add('no-webgl'); return null; }
+      root.classList.add('is-loading'); $('[data-viewer-loading]', root).hidden = false;
+      try {
+        api = await mountViewer(root, { onState });
+        window.__elyseaViewer = api;
+        const sel = currentFabric();
+        if (sel) api.setFabric(sel.fabric);
+        root.classList.add('is-live');
+        return api;
+      } catch (err) {
+        console.error(err);
+        $('[data-viewer-fallback]', root).hidden = false;
+        return null;
+      } finally {
+        root.classList.remove('is-loading'); $('[data-viewer-loading]', root).hidden = true;
+      }
+    })();
+    return loading;
   }
   startBtn.addEventListener('click', start);
-  $$('[data-act]', root).forEach((b) => b.addEventListener('click', () => {
-    if (!api) return;
-    const s = api.state;
-    ({ mirror: () => api.setMirror(!s.mirror), pouf: () => api.setPouf(!s.pouf), rotate: () => api.setRotate(!s.rotate), fabric: () => api.zoomFabric(!s.fabric), explode: () => api.setExplode(!s.explode), dims: () => api.setDims(!s.dims), front: () => api.setView('front'), side: () => api.setView('side'), top: () => api.setView('top'), reset: () => api.reset() })[b.dataset.act]();
+  // toute commande démarre la 3D si besoin, puis s'applique
+  const run = (fn) => async () => { const a = await start(); if (a) fn(a, a.state); };
+  const ACTIONS = {
+    rotate: (a, s) => a.setRotate(!s.rotate),
+    mirror: (a, s) => a.setMirror(!s.mirror),
+    pouf: (a, s) => a.setPouf(!s.pouf),
+    explode: (a, s) => a.setExplode(!s.explode),
+    dims: (a, s) => a.setDims(!s.dims),
+    materials: (a, s) => a.setMaterials(!s.materials),
+    reset: (a) => a.reset()
+  };
+  $$('[data-act]', root).forEach((b) => b.addEventListener('click', run((a) => {
+    const k = b.dataset.act;
+    if (k === 'view') a.setView(b.dataset.view);
+    else if (k === 'focus') a.focus(b.dataset.focus);
+    else ACTIONS[k]?.(a, a.state);
+  })));
+  $$('[data-preset]', root).forEach((b) => b.addEventListener('click', run((a) => a.setPreset(b.dataset.preset))));
+  // finitions : la sélection dans la 3D pilote le formulaire d'achat (prix, stock, galerie) et inversement
+  const finishName = $('[data-finish-name]', root);
+  function syncFinishes() {
+    const id = buyForm?.querySelector('input[name=variant]:checked')?.value;
+    $$('[data-finish]', root).forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.finish === id)));
+    const input = buyForm?.querySelector(`input[name=variant][value="${CSS.escape(id || '')}"]`);
+    if (finishName && input) finishName.textContent = input.dataset.name;
+  }
+  $$('[data-finish]', root).forEach((f) => f.addEventListener('click', () => {
+    const input = buyForm?.querySelector(`input[name=variant][value="${CSS.escape(f.dataset.finish)}"]`);
+    if (!input) return;
+    input.checked = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    syncFinishes();
   }));
-  // démarrage automatique sur ordinateur, à l'approche de la section
+  buyForm?.addEventListener('change', syncFinishes);
+  // démarrage automatique sur ordinateur, à l'approche de la section ; sur mobile, au premier geste
   const saveData = navigator.connection?.saveData;
   if (matchMedia('(pointer: fine) and (min-width: 901px)').matches && !saveData) {
     const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '300px' });

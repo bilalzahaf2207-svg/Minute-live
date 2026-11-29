@@ -186,7 +186,7 @@ function cartDrawer(lang) {
 /** Dictionnaire minimal envoyé au JS client. */
 function clientI18n(lang) {
   const keys = ['cart.empty', 'cart.emptyCta', 'cart.subtotal', 'cart.shipping', 'cart.shippingTbd', 'cart.free', 'cart.total', 'cart.checkout', 'cart.continue', 'cart.remove', 'cart.qty', 'cart.taxNote', 'cart.viewCart', 'cart.stockLimited', 'cart.discount',
-    'product.added', 'product.inStock', 'product.lowStock', 'product.outOfStock', 'product.viewer.mirror', 'product.viewer.mirrorClose', 'product.viewer.pouf', 'product.viewer.poufIn', 'product.viewer.rotate', 'product.viewer.stop', 'product.viewer.fallback', 'product.zoom', 'product.viewer.part.lid', 'product.viewer.part.strut', 'product.viewer.part.tray', 'product.viewer.part.shell', 'product.viewer.part.pouf',
+    'product.added', 'product.inStock', 'product.lowStock', 'product.outOfStock', 'product.viewer.mirror', 'product.viewer.mirrorClose', 'product.viewer.pouf', 'product.viewer.poufIn', 'product.viewer.rotate', 'product.viewer.stop', 'product.viewer.fallback', 'product.zoom', 'product.viewer.part.lid', 'product.viewer.part.strut', 'product.viewer.part.tray', 'product.viewer.part.shell', 'product.viewer.part.mirror', 'product.viewer.part.hinge', 'product.viewer.part.ring', 'product.viewer.part.seat', 'product.viewer.part.back',
     'checkout.pay', 'checkout.payDemo', 'checkout.processing', 'checkout.noShipping', 'checkout.error', 'contact.form.success', 'contact.form.error', 'contact.form.sending', 'common.close'];
   return Object.fromEntries(keys.map((k) => [k, t(lang, k)]));
 }
