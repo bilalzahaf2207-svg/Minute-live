@@ -353,7 +353,10 @@ await step('3D mobile : démarrage au toucher, commandes tactiles, double-tap, a
   const recentred = await V(page, () => {
     const c = document.querySelector('.viewer-canvas'), r = c.getBoundingClientRect();
     const o = { pointerType: 'touch', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, pointerId: 7, isPrimary: true };
+    // contrôles d'orbite suspendus : un pointeur synthétique ne peut pas être « capturé »
+    window.__elyseaViewer.controls.enabled = false;
     for (let i = 0; i < 2; i++) { c.dispatchEvent(new PointerEvent('pointerdown', o)); c.dispatchEvent(new PointerEvent('pointerup', o)); }
+    window.__elyseaViewer.controls.enabled = true;
     return window.__elyseaViewer.anims.has('camera');
   });
   assert.ok(recentred, 'double-tap → recentrage');
