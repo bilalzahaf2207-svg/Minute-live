@@ -54,6 +54,12 @@ async function route(req, res) {
   const q = u.searchParams;
 
   if (p === '/healthz') return json(req, res, 200, { ok: true });
+  // Ancienne adresse du site : redirection permanente vers la nouvelle (ex. https://maison-elys.onrender.com)
+  const moved = process.env.REDIRECT_TO_ORIGIN;
+  if (moved && /^https:\/\/[a-z0-9.-]+$/i.test(moved) && !p.startsWith('/api/stripe/')) {
+    res.writeHead(301, { Location: moved + req.url, 'Cache-Control': 'public, max-age=86400' });
+    return res.end();
+  }
   if (p.startsWith('/api/')) return api.handle(req, res, p, q);
   if (p === '/admin' || p.startsWith('/admin/')) return admin.handle(req, res, p, q);
 

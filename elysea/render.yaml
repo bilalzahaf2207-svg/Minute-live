@@ -1,7 +1,7 @@
-# Blueprint Render pour ELYSÉA (dossier elysea/ du dépôt)
+# Blueprint Render pour MAISON ÉLYS (dossier elysea/ du dépôt)
 services:
   - type: web
-    name: elysea
+    name: maison-elys
     runtime: node
     rootDir: elysea
     plan: starter            # un disque persistant exige une offre payante
@@ -9,7 +9,7 @@ services:
     startCommand: node server.js
     healthCheckPath: /healthz
     disk:
-      name: elysea-data
+      name: maison-elys-data
       mountPath: /data
       sizeGB: 1
     envVars:
