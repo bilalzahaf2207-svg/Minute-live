@@ -1,5 +1,5 @@
 /**
- * ELYSÉA — administration (application monopage, sans dépendance).
+ * MAISON ÉLYS — administration (application monopage, sans dépendance).
  */
 const app = document.getElementById('app');
 const LANGS = JSON.parse(app.dataset.langs || '["fr","en"]');
@@ -55,7 +55,7 @@ const readLoc = (form, name) => Object.fromEntries(LANGS.map((l) => [l, form.ele
 async function renderLogin() {
   const me = await fetch('/admin/api/me').then((r) => r.json()).catch(() => ({}));
   app.innerHTML = `<div class="login"><form class="login-card" id="login">
-    <div class="brand">ELYSÉA</div><p class="sub">Administration</p>
+    <div class="brand">MAISON ÉLYS</div><p class="sub">Administration</p>
     <label class="a-field"><span class="a-label">Mot de passe</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
     <button class="a-btn primary" type="submit">Se connecter</button>
     <p class="err" id="login-err" role="alert"></p>
@@ -74,11 +74,11 @@ async function renderLogin() {
 const NAV = [
   ['dashboard', 'Tableau de bord'], ['orders', 'Commandes'], ['product', 'Produit & stock'], ['gallery', 'Photos & 3D'],
   ['shipping', 'Livraison'], ['texts', 'Textes du site'], ['faq', 'FAQ'], ['testimonials', 'Témoignages'],
-  ['messages', 'Messages'], ['emails', 'E-mails envoyés'], ['settings', 'Paramètres']
+  ['messages', 'Messages'], ['newsletter', 'The Élys Letter'], ['emails', 'E-mails envoyés'], ['settings', 'Paramètres']
 ];
 function shell(active, content) {
   app.innerHTML = `<div class="a-shell">
-    <aside class="a-side"><div class="brand">ELYSÉA</div><p class="sub">Administration</p>
+    <aside class="a-side"><div class="brand">MAISON ÉLYS</div><p class="sub">Administration</p>
       <nav>${NAV.map(([k, l]) => `<a href="#${k}" class="${active === k ? 'active' : ''}">${esc(l)}</a>`).join('')}</nav>
       <div class="side-foot"><a href="/" target="_blank" rel="noopener">Voir la boutique ↗</a><button type="button" id="logout">Se déconnecter</button></div>
     </aside>
@@ -395,6 +395,13 @@ async function viewMessages() {
   shell('messages', `${head('Messages')}<section class="card">${list.length ? list.map((m) => `<article class="msg ${m.read ? '' : 'unread'}"><header><strong>${esc(m.name)}</strong> &lt;<a href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: ' + m.subject)}">${esc(m.email)}</a>&gt; · ${esc(m.subject)}${m.order ? ` · ${esc(m.order)}` : ''}<span class="muted small">${date(m.at)} · ${esc(m.lang)}</span></header><p>${esc(m.message).replace(/\n/g, '<br>')}</p><button class="a-btn small" data-id="${esc(m.id)}" data-read="${m.read ? 0 : 1}">${m.read ? 'Marquer non lu' : 'Marquer lu'}</button></article>`).join('') : '<p class="muted">Aucun message.</p>'}</section>`);
   $$('[data-id]').forEach((b) => (b.onclick = async () => { await api('PATCH', `messages/${b.dataset.id}`, { read: b.dataset.read === '1' }); viewMessages(); }));
 }
+async function viewNewsletter() {
+  const list = await api('GET', 'newsletter');
+  const n = (st) => list.filter((x) => x.status === st).length;
+  const label = { confirmed: 'Confirmé', pending: 'En attente de confirmation', unsubscribed: 'Désinscrit' };
+  shell('newsletter', `${head('The Élys Letter')}<section class="card"><p>${n('confirmed')} abonné(s) confirmé(s) · ${n('pending')} en attente · ${n('unsubscribed')} désinscrit(s). Seules les adresses confirmées (double consentement) sont exportées.</p><p><a class="a-btn" href="/admin/api/newsletter.csv" download>Exporter les abonnés confirmés (CSV)</a></p>
+  ${list.length ? `<table class="a-table"><thead><tr><th>E-mail</th><th>Statut</th><th>Langue</th><th>Source</th><th>Inscription</th></tr></thead><tbody>${list.map((x) => `<tr><td>${esc(x.email)}</td><td>${label[x.status] || esc(x.status)}</td><td>${esc(x.lang)}</td><td>${esc(x.source || '')}</td><td>${date(x.createdAt)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Aucune inscription pour le moment.</p>'}</section>`);
+}
 async function viewEmails() {
   const list = await api('GET', 'emails');
   shell('emails', `${head('E-mails envoyés')}<section class="card"><p class="hint">Journal des e-mails transactionnels. En mode « outbox », ils ne sont pas envoyés : configurez RESEND_API_KEY.</p>
@@ -459,7 +466,7 @@ async function route() {
   const [view, id] = (location.hash.slice(1) || 'dashboard').split('/');
   if (view !== 'product') productDraft = null;
   try {
-    const V = { dashboard: viewDashboard, orders: id ? () => viewOrder(id) : viewOrders, product: viewProduct, gallery: viewGallery, shipping: viewShipping, texts: viewTexts, faq: viewFaq, testimonials: viewTestimonials, messages: viewMessages, emails: viewEmails, settings: viewSettings };
+    const V = { dashboard: viewDashboard, orders: id ? () => viewOrder(id) : viewOrders, product: viewProduct, gallery: viewGallery, shipping: viewShipping, texts: viewTexts, faq: viewFaq, testimonials: viewTestimonials, messages: viewMessages, newsletter: viewNewsletter, emails: viewEmails, settings: viewSettings };
     await (V[view] || viewDashboard)();
     $('#main')?.focus?.();
   } catch (err) { if (err.message !== 'Session expirée') toast(err.message, 'err'); }

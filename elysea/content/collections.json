@@ -1,0 +1,115 @@
+{
+  "universes": {
+    "beauty": {
+      "collections": [
+        "elys-beauty"
+      ],
+      "image": "studio-mirror"
+    },
+    "furniture": {
+      "collections": [
+        "elys-seating",
+        "elys-living"
+      ],
+      "image": "interior-apartment"
+    },
+    "decor": {
+      "collections": [
+        "elys-objects"
+      ],
+      "image": "interior-minimal"
+    }
+  },
+  "collections": [
+    {
+      "slug": "elys-beauty",
+      "universe": "beauty",
+      "image": "studio-mirror",
+      "name": {
+        "fr": "ÉLYS BEAUTY",
+        "en": "ÉLYS BEAUTY"
+      },
+      "kicker": {
+        "fr": "Coiffeuses et espaces de préparation",
+        "en": "Vanities and dressing spaces"
+      },
+      "intro": {
+        "fr": "Des pièces qui donnent un lieu au rituel beauté : coiffeuses, miroirs et rangements pensés comme du mobilier à part entière, pour se préparer dans un espace qui vous ressemble.",
+        "en": "Pieces that give the beauty ritual a place of its own: vanities, mirrors and storage designed as furniture in their own right, so you can get ready in a space that feels like you."
+      },
+      "heroImage": "interior-suite"
+    },
+    {
+      "slug": "elys-seating",
+      "universe": "furniture",
+      "image": "interior-suite",
+      "name": {
+        "fr": "ÉLYS SEATING",
+        "en": "ÉLYS SEATING"
+      },
+      "kicker": {
+        "fr": "Fauteuils, tabourets et assises",
+        "en": "Armchairs, stools and seating"
+      },
+      "intro": {
+        "fr": "L'assise comme une sculpture : des volumes enveloppants, des velours profonds, un confort qui se remarque sans s'imposer.",
+        "en": "Seating as sculpture: enveloping volumes, deep velvets, comfort that is noticed without imposing."
+      },
+      "heroImage": "interior-apartment"
+    },
+    {
+      "slug": "elys-living",
+      "universe": "furniture",
+      "image": "interior-apartment",
+      "name": {
+        "fr": "ÉLYS LIVING",
+        "en": "ÉLYS LIVING"
+      },
+      "kicker": {
+        "fr": "Mobilier et décoration intérieure",
+        "en": "Furniture and interior décor"
+      },
+      "intro": {
+        "fr": "Le mobilier du quotidien, revisité avec la même exigence de lignes et de matières que nos pièces beauté.",
+        "en": "Everyday furniture, revisited with the same demand for line and material as our beauty pieces."
+      },
+      "heroImage": "interior-bedroom"
+    },
+    {
+      "slug": "elys-objects",
+      "universe": "decor",
+      "image": "interior-minimal",
+      "name": {
+        "fr": "ÉLYS OBJECTS",
+        "en": "ÉLYS OBJECTS"
+      },
+      "kicker": {
+        "fr": "Accessoires et objets design",
+        "en": "Accessories and design objects"
+      },
+      "intro": {
+        "fr": "Plateaux, miroirs, objets de rangement : les détails qui achèvent un intérieur.",
+        "en": "Trays, mirrors, storage objects: the details that complete an interior."
+      },
+      "heroImage": "interior-minimal"
+    },
+    {
+      "slug": "elys-signature",
+      "universe": null,
+      "image": "hero",
+      "name": {
+        "fr": "ÉLYS SIGNATURE",
+        "en": "ÉLYS SIGNATURE"
+      },
+      "kicker": {
+        "fr": "Pièces exclusives et éditions spéciales",
+        "en": "Exclusive pieces and special editions"
+      },
+      "intro": {
+        "fr": "Des éditions limitées et des collaborations, présentées ici à leur sortie.",
+        "en": "Limited editions and collaborations, presented here as they are released."
+      },
+      "heroImage": "hero"
+    }
+  ]
+}

@@ -1,87 +1,89 @@
-# ELYSÉA — Identité de marque
+# MAISON ÉLYS — Identité de marque
 
-Ce guide fixe les règles d'identité de la Smart Vanity Collection. Il s'applique au site, aux rendus, aux réseaux sociaux et à l'emballage.
+**Signature :** *BEAUTY DESERVES A PLACE.*
+**Secteur :** mobilier beauté, mobilier design, décoration intérieure.
+**Positionnement :** maison de design premium à vocation internationale.
 
-## 1. Positionnement
+## 1. Histoire (texte de référence)
 
-Une seule pièce de mobilier : **fermée, c'est une sculpture de velours ; ouverte, c'est une coiffeuse complète** (miroir, rangement, assise).
+MAISON ÉLYS est née d'une conviction : la beauté ne devrait jamais être séparée du quotidien.
 
-La marque parle le langage d'une maison de design, pas celui d'un catalogue. Elle est sobre, précise et sensorielle.
+La marque imagine une nouvelle façon de vivre son intérieur, où chaque meuble possède une véritable identité esthétique et une fonction pensée pour améliorer le quotidien. Inspirée par l'élégance française et les codes internationaux du design, MAISON ÉLYS développe des créations qui associent lignes sculpturales, matières raffinées et fonctionnalités intelligentes.
 
-**Règle absolue :** aucune caractéristique, certification, garantie ou témoignage qui ne soit vérifié. Les cotes affichées sont celles de la fiche fabricant (Ø 63 cm, H 77 cm, pouf 46 cm, assise 45 cm). La cote de 73 cm n'est jamais attribuée à une fonction.
+Notre ambition est de faire de chaque espace personnel un lieu singulier.
 
-## 2. Monogramme
+## 2. Système de logo
 
-Le monogramme reproduit **la vue de dessus du meuble** :
-- l'anneau ouvert est le tambour, avec son ouverture frontale ;
-- l'arc décalé vers l'avant est le dossier du pouf qui coulisse ;
-- le cercle central est le miroir rond.
+Fichiers générés par `node tools/brand.mjs` dans `public/img/brand/`. La police est embarquée dans chaque SVG : le rendu est identique partout (navigateur, e-mail, PDF, impression).
 
 | Fichier | Usage |
 |---|---|
-| `public/img/monogram.svg` | Monogramme seul (trait encre, fond transparent) |
-| `public/img/logo.svg` | Monogramme + mot-symbole « ELYSÉA » |
-| `public/img/favicon.svg` | Icône d'application (monogramme crème sur fond encre) |
+| `logo-principal-{dark,light}.svg` | Logo principal empilé : monogramme, mot-symbole, signature |
+| `logo-horizontal-{dark,light}.svg` | En-têtes de documents, factures, e-mails |
+| `logo-compact-{dark,light}.svg` | Mot-symbole seul (en-tête du site, petits formats) |
+| `monogram-{dark,light}.svg` | Monogramme ME |
+| `favicon.svg`, `app-icon-512.png`, `apple-touch-icon.png` | Icônes |
+| `social-avatar.png` (1080²), `social-og.png` (1200×630), `social-story.png` (1080×1920) | Réseaux sociaux |
+
+**Monogramme ME :**
+- le M est formé de deux arches, motif d'architecture intérieure de la maison ;
+- le E répond aux jambages du M ;
+- un trait de sol relie l'ensemble.
+
+Tracé au trait fin, sans couronne, diamant ni visage.
 
 **Règles d'usage :**
-- trait uniquement, jamais rempli ;
-- épaisseur ≈ 1/32 du diamètre ;
-- zone de protection égale au rayon du cercle central ;
+- trait uniquement ;
+- zone de protection égale à la largeur d'une arche ;
 - taille minimale 16 px (favicon) ;
-- couleurs autorisées : encre `#1c1612` sur clair, crème `#efe7dc` sur sombre ;
-- jamais en dégradé, jamais déformé.
+- version foncée (espresso) sur fonds clairs, version claire (ivoire) sur fonds sombres ou bordeaux ;
+- jamais en dégradé, jamais déformé, jamais en couleur hors palette.
 
-**Mot-symbole :** « ELYSÉA » en capitales Cormorant 300–500, approche large (0,22 à 0,34 em). L'accent aigu est toujours conservé.
+**Mot-symbole :** « MAISON ÉLYS » en capitales Cormorant Garamond 500, approche 0,3 em. L'accent du É est toujours conservé.
 
-## 3. Palette
+## 3. Palette officielle
 
-| Jeton | Hex | Rôle |
+| Couleur | Hex | Rôle |
 |---|---|---|
-| `--paper` | `#fbf8f4` | Blanc cassé, fonds de cartes |
-| `--ivory` | `#f7f3ed` | Fond principal |
-| `--cream` | `#efe7dc` | Champagne clair, surfaces secondaires |
-| `--sand` | `#d6c4aa` | Beige champagne, sélections |
-| `--taupe` | `#a39385` | Taupe, filets et pictogrammes discrets |
-| `--coffee` | `#5e4232` | Brun profond, accents, focus |
-| `--ink` | `#1c1612` | Noir doux, texte et boutons |
-| section sombre | `#1d1814` | Fonds « noir doux » (alternance de rythme) |
+| Ivory | `#EAE2D9` | Couleur dominante des fonds, grandes zones de respiration |
+| Sand | `#B7A394` | Surfaces secondaires, sections, transitions |
+| Mocha | `#60483D` | Détails, textes secondaires (contraste ≥ 6:1 sur ivoire) |
+| Burgundy | `#702D3D` | Couleur signature, avec parcimonie : accents, interactions, survols, focus |
+| Espresso | `#29231F` | Textes principaux, navigation, boutons, pied de page |
 
-**Proportions conseillées :** 70 % de clairs (ivoire, papier), 20 % de neutres (champagne, taupe), 10 % de sombres (brun, noir doux). Aucune couleur saturée : les coloris du velours sont la seule couleur du site.
+Dérivés techniques (CSS) : papier `#F3EEE8`, crème `#E2D8CC`.
+
+**À éviter :**
+- dégradés colorés ;
+- néons ;
+- ombres fortes ;
+- glassmorphism systématique (réservé au viewer 3D) ;
+- couleurs criardes.
 
 ## 4. Typographie
 
-- **Titres :** Cormorant Garamond 300–400 (italique pour les accroches), interlignage serré (0,98–1,1).
-- **Texte et interface :** Inter (variable), corps 16 px, interlignage 1,6–1,8.
-- **Sur-titres :** Inter 500, capitales, approche 0,24 em, 0,72 rem. Sur l'accueil, ils sont numérotés par chapitre (01, 02…).
-- Les deux fontes sont auto-hébergées (`public/fonts`) : aucune requête vers un tiers.
+- **Titres :** Cormorant Garamond 300–500 (italique pour les accroches), interlignage 0,98–1,1.
+- **Textes et interface :** Manrope (variable 200–800), corps 16 px.
+- **Sur-titres et boutons :** Manrope 600, capitales, approche 0,14 à 0,26 em.
+- Les deux polices sont auto-hébergées (`public/fonts`), sans requête vers un tiers.
 
 ## 5. Ton
 
-- Phrases courtes, concrètes, au présent.
-- Préférer le geste à l'adjectif : « le miroir se relève » plutôt que « miroir révolutionnaire ».
-- Pas de superlatifs non démontrables (« le meilleur », « unique au monde »), pas d'urgence artificielle.
-- Vouvoiement en français.
-- Signature : *L'élégance rencontre l'intelligence de l'espace.* / *Where elegance meets intelligent space.*
+- Phrases courtes, concrètes, au présent ; vouvoiement en français.
+- Préférer le geste à l'adjectif : « le plateau se relève », plutôt que « révolutionnaire ».
+- Aucun superlatif invérifiable, aucune urgence artificielle, aucun avis, chiffre ou certification inventés.
+- La signature reste en anglais dans toutes les langues : *Beauty deserves a place.*
 
 ## 6. Image
 
-- **Studio :** fond infini crème, grande source douce latérale, ombre portée naturelle, légère profondeur de champ, vignettage discret.
-- **Atelier (visuel de marque) :** niche en arche d'enduit, sol en pierre claire, lumière rasante d'une fenêtre à petits bois. Le meuble est présenté fermé, comme une sculpture.
-- **Proportions :** jamais déformées. Les rendus proviennent du modèle 3D contrôlé par `checkGeometry()`.
-- **Mention :** toutes les mises en situation actuelles sont des images de synthèse et sont signalées comme telles dans les textes alternatifs. Elles seront remplacées par des photographies réelles dès qu'elles existeront.
+- **Studio :** fond infini ivoire commun à tous les modèles, grande source douce, ombre portée naturelle.
+- **Atelier (visuel de marque) :** niche en arche d'enduit, lumière rasante ; la pièce est présentée comme une sculpture.
+- Toutes les mises en situation actuelles sont des images de synthèse issues du modèle 3D. Elles sont signalées comme telles et seront remplacées par des photographies dès qu'elles existeront.
 
-Pour régénérer les images :
-```
-node tools/render-images.mjs        # rendu par accumulation : 24 à 32 passes par image
-node tools/render-sequence.mjs      # séquence de défilement (48 images)
-RENDER_PREVIEW=1 RENDER_OUT=/tmp/x node tools/render-images.mjs hero   # aperçu rapide
-```
+## 7. Emballage (recommandations graphiques)
 
-## 7. Éléments d'emballage (recommandations)
+Le colisage réel reste à confirmer par le fournisseur. Les recommandations ci-dessous sont graphiques uniquement.
 
-Le colisage de la version Ø 63 × 77 cm reste à confirmer par le fournisseur. Les éléments ci-dessous sont des recommandations graphiques, pas une description du colis actuel.
-
-- **Carton :** kraft brut, monogramme imprimé une couleur (encre `#1c1612`) au centre du grand côté. Mention « ELYSÉA — Smart Vanity Collection » en capitales espacées.
-- **Étiquette de fermeture :** ronde (rappel du meuble), crème `#efe7dc`, monogramme encre.
-- **Notice et carte d'accueil :** papier non couché ivoire, titres Cormorant, texte Inter. Au recto, la signature ; au verso, les consignes d'entretien du velours.
-- **Housse de protection :** coton écru, monogramme brodé ton sur ton (seulement si le fournisseur la propose).
+- **Carton :** kraft brut, monogramme ME imprimé en espresso, mot-symbole en capitales espacées.
+- **Étiquette de fermeture :** ronde, bordeaux, monogramme ivoire.
+- **Carte d'accueil :** papier ivoire non couché ; au recto « Beauty deserves a place. », au verso l'entretien du velours.

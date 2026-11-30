@@ -146,6 +146,42 @@ async function handle(req, res, pathname, query) {
     return json(req, res, 200, { ok: true });
   }
 
+  // The Élys Letter — inscription avec double consentement (RGPD)
+  if (pathname === '/api/newsletter' && req.method === 'POST') {
+    if (!rateLimit(`nl:${ip}`, 5, 10 * 60e3)) return json(req, res, 429, { error: 'rate_limited' });
+    const b = await readJSON(req, 4e3);
+    if (b.website) return json(req, res, 200, { ok: true }); // pot de miel
+    const email = commerce.clean(b.email, 160).toLowerCase();
+    if (!commerce.EMAIL_RE.test(email) || !b.consent) return json(req, res, 422, { error: 'validation' });
+    const l = lang(b.lang);
+    let entry;
+    await store.update('newsletter', (list) => {
+      entry = list.find((x) => x.email === email);
+      if (entry && entry.status === 'confirmed') return;
+      if (!entry) { entry = { email, lang: l, status: 'pending', token: require('crypto').randomBytes(18).toString('base64url'), createdAt: new Date().toISOString() }; list.unshift(entry); }
+      entry.consentAt = new Date().toISOString(); entry.source = commerce.clean(b.source, 40) || 'site';
+    });
+    // réponse identique dans tous les cas : ne révèle pas si l'adresse est déjà inscrite
+    if (entry.status !== 'confirmed') mail.newsletterConfirm(entry).catch(() => {});
+    return json(req, res, 200, { ok: true });
+  }
+  if ((pathname === '/api/newsletter/confirm' || pathname === '/api/newsletter/unsubscribe') && req.method === 'GET') {
+    const token = String(query.get('token') || '');
+    let hit = null;
+    if (token.length > 10) {
+      await store.update('newsletter', (list) => {
+        hit = list.find((x) => x.token === token);
+        if (!hit) return;
+        if (pathname.endsWith('confirm')) { if (hit.status !== 'unsubscribed') { hit.status = 'confirmed'; hit.confirmedAt = new Date().toISOString(); } }
+        else { hit.status = 'unsubscribed'; hit.unsubscribedAt = new Date().toISOString(); }
+      });
+    }
+    const l = hit?.lang || 'fr';
+    const flag = !hit ? 'invalid' : pathname.endsWith('confirm') ? 'confirmed' : 'unsubscribed';
+    res.writeHead(303, { Location: `${require('./i18n').url('home', l)}?newsletter=${flag}#letter` });
+    return res.end();
+  }
+
   return json(req, res, 404, { error: 'not_found' });
 }
 

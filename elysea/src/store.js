@@ -15,7 +15,7 @@ fs.mkdirSync(config.dataDir, { recursive: true });
 fs.mkdirSync(path.join(config.dataDir, 'outbox'), { recursive: true });
 fs.mkdirSync(path.join(config.dataDir, 'uploads'), { recursive: true });
 
-const SEEDED = new Set(['product', 'settings', 'faq', 'testimonials']);
+const SEEDED = new Set(['product', 'settings', 'faq', 'testimonials', 'collections', 'journal']);
 const cache = new Map();
 const queues = new Map();
 

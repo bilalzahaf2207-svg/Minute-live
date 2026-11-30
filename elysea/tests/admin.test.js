@@ -28,11 +28,11 @@ test('prix et promotion modifiés dans l’admin → répercutés sur le site et
   const p = (await s.admin('GET', 'product')).json;
   p.price = 64900;
   p.promotion = { active: true, type: 'percent', value: 10, label: { fr: 'Offre de lancement', en: 'Launch offer' }, endsAt: null };
-  p.name = { fr: 'Coiffeuse ELYSÉA Signature', en: 'ELYSÉA Signature Vanity' };
+  p.name = { fr: 'ÉLYS NEST Signature', en: 'ÉLYS NEST Signature' };
   const r = await s.admin('PUT', 'product', p);
   assert.equal(r.status, 200);
-  const page = await s.req('GET', '/fr/coiffeuse-elysea');
-  assert.match(page.text, /Coiffeuse ELYSÉA Signature/);
+  const page = await s.req('GET', '/fr/elys-nest');
+  assert.match(page.text, /ÉLYS NEST Signature/);
   assert.match(page.text, /584,10\s€/); // 649 − 10 %
   assert.match(page.text, /649\s€/);
   assert.match(page.text, /Offre de lancement/);
@@ -60,7 +60,7 @@ test('ajout d’une variante (nouveau coloris) disponible à la vente', async ()
   assert.equal(api.variants.length, n);
   assert.equal(api.variants[n - 1].name, 'Black & ivory stripes');
   assert.equal(api.variants[n - 1].price, 64900 + 5000);
-  const page = await s.req('GET', '/fr/coiffeuse-elysea');
+  const page = await s.req('GET', '/fr/elys-nest');
   assert.match(page.text, /Rayures noir &amp; ivoire/);
 });
 
@@ -73,10 +73,10 @@ test('validation : variantes obligatoires, champs assainis', async () => {
 });
 
 test('textes : une surcharge admin remplace le texte par défaut', async () => {
-  await s.admin('PUT', 'texts', { fr: { 'home.hero.slogan': 'Un nouveau slogan d’essai.' }, en: {} });
+  await s.admin('PUT', 'texts', { fr: { 'home.hero.sub': 'Un nouveau slogan d’essai.' }, en: {} });
   assert.match((await s.req('GET', '/fr/')).text, /Un nouveau slogan d’essai\./);
   await s.admin('PUT', 'texts', { fr: {}, en: {} });
-  assert.match((await s.req('GET', '/fr/')).text, /L&#39;élégance rencontre l&#39;intelligence de l&#39;espace\./);
+  assert.match((await s.req('GET', '/fr/')).text, /Un nouveau regard sur la beauté et l’art de vivre\./);
 });
 
 test('conditions commerciales et FAQ configurables', async () => {
@@ -94,9 +94,9 @@ test('conditions commerciales et FAQ configurables', async () => {
 });
 
 test('témoignages : section affichée uniquement si publiés', async () => {
-  assert.doesNotMatch((await s.req('GET', '/fr/')).text, /Ils ont choisi ELYSÉA/);
+  assert.doesNotMatch((await s.req('GET', '/fr/')).text, /Ils ont choisi ÉLYS NEST/);
   await s.admin('PUT', 'testimonials', [{ author: 'Claire', city: 'Lyon', text: { fr: 'Superbe.', en: 'Superb.' }, published: true }]);
-  assert.match((await s.req('GET', '/fr/')).text, /Ils ont choisi ELYSÉA/);
+  assert.match((await s.req('GET', '/fr/')).text, /Ils ont choisi ÉLYS NEST/);
 });
 
 test('commandes : changement de statut, suivi et e-mail d’expédition', async () => {

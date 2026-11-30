@@ -63,6 +63,7 @@ function render(id, lang, opts = {}) {
 const ICONS = {
   bag: '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   menu: '<path d="M4 8h16M4 16h16"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
@@ -111,18 +112,24 @@ function reassurance(lang, cls = '') {
 }
 
 /* ------------------------------------------------------------------ */
-const BRAND_MARK = '<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20.34 50.66A22 22 0 1 1 43.66 50.66"/><path d="M22.36 55.77A22 22 0 0 0 41.64 55.77"/><circle cx="32" cy="30" r="9.5" stroke-width="1.7"/></svg>';
-function header(lang, page, { transparent = false } = {}) {
-  const nav = [['product', 'nav.collection'], ['colors', 'nav.colors'], ['design', 'nav.design'], ['materials', 'nav.materials'], ['inspiration', 'nav.inspiration'], ['contact', 'nav.contact']];
-  const links = nav.map(([p, k]) => `<a href="${url(p, lang)}"${p === page ? ' aria-current="page"' : ''}>${e(t(lang, k))}</a>`).join('');
-  const langLinks = LANGS.map((l) => `<a href="${url(ROUTES[page] ? page : 'home', l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('<span aria-hidden="true">/</span>');
+/* Monogramme ME (arches) — voir tools/brand.mjs et BRAND.md */
+const MONOGRAM = '<svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 47V23a8 8 0 0 1 16 0v24M25 23a8 8 0 0 1 16 0v24"/><path d="M47 15v32M47 15h9M47 31h7M47 47h9"/><path d="M5 54h54" stroke-width="1.1"/></svg>';
+const NAV = [['collections', 'nav.collections'], ['beauty', 'nav.beauty'], ['furniture', 'nav.furniture'], ['decor', 'nav.decor'], ['story', 'nav.story'], ['journal', 'nav.journal']];
+
+function header(lang, page, { transparent = false, altPath } = {}) {
+  const here = (p) => p === page || (page === 'collection' && p === 'collections') || (page === 'product' && p === 'beauty') || (page === 'article' && p === 'journal');
+  const link = ([p, k]) => `<a href="${url(p, lang)}"${here(p) ? ' aria-current="page"' : ''}>${e(t(lang, k))}</a>`;
+  const langHref = (l) => (altPath ? altPath(l) : url(ROUTES[page] ? page : 'home', l));
+  const langLinks = LANGS.map((l) => `<a href="${langHref(l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('<span aria-hidden="true">/</span>');
   return `<a class="skip" href="#main">${e(t(lang, 'nav.skip'))}</a>
 <header class="site-header${transparent ? ' is-transparent' : ''}${transparent === 'light' ? ' is-on-light' : ''}" data-header>
   <div class="header-inner">
     <button class="icon-btn menu-btn" type="button" data-menu-open aria-label="${e(t(lang, 'nav.menu'))}" aria-expanded="false" aria-controls="mobile-menu">${icon('menu')}</button>
-    <a class="logo" href="${url('home', lang)}" aria-label="ELYSÉA — ${e(t(lang, 'nav.home'))}">${BRAND_MARK}<span>ELYSÉA</span></a>
-    <nav class="main-nav" aria-label="Navigation">${links}</nav>
+    <nav class="main-nav main-nav-left" aria-label="${e(t(lang, 'nav.main'))}">${NAV.slice(0, 4).map(link).join('')}</nav>
+    <a class="logo" href="${url('home', lang)}" aria-label="MAISON ÉLYS — ${e(t(lang, 'nav.home'))}"><span class="logo-word">MAISON ÉLYS</span></a>
     <div class="header-actions">
+      <nav class="main-nav main-nav-right" aria-label="${e(t(lang, 'nav.house'))}">${NAV.slice(4).map(link).join('')}</nav>
+      <a class="icon-btn" href="${url('search', lang)}" aria-label="${e(t(lang, 'search.title'))}">${icon('search')}</a>
       <div class="lang-switch" aria-label="${e(t(lang, 'nav.language'))}">${langLinks}</div>
       <a class="icon-btn cart-btn" href="${url('cart', lang)}" data-cart-open aria-label="${e(t(lang, 'nav.cart'))}">${icon('bag')}<span class="cart-count" data-cart-count hidden>0</span></a>
     </div>
@@ -130,8 +137,10 @@ function header(lang, page, { transparent = false } = {}) {
 </header>
 <div class="mobile-menu" id="mobile-menu" data-menu hidden>
   <div class="mobile-menu-inner">
-    <button class="icon-btn" type="button" data-menu-close aria-label="${e(t(lang, 'nav.close'))}">${icon('close')}</button>
-    <nav aria-label="Navigation mobile">${nav.map(([p, k], i) => `<a href="${url(p, lang)}" style="--i:${i}">${e(t(lang, k))}</a>`).join('')}</nav>
+    <div class="mobile-menu-head"><span class="logo-word">MAISON ÉLYS</span><button class="icon-btn" type="button" data-menu-close aria-label="${e(t(lang, 'nav.close'))}">${icon('close')}</button></div>
+    <form class="mobile-search" role="search" action="${url('search', lang)}" method="get"><label class="sr-only" for="m-search">${e(t(lang, 'search.label'))}</label><input id="m-search" type="search" name="q" placeholder="${e(t(lang, 'search.placeholder'))}">${icon('search')}</form>
+    <nav aria-label="${e(t(lang, 'nav.mobile'))}">${[['home', 'nav.home'], ...NAV].map(([p, k], i) => `<a href="${url(p, lang)}" style="--i:${i}"${here(p) ? ' aria-current="page"' : ''}>${e(t(lang, k))}</a>`).join('')}</nav>
+    <ul class="mobile-menu-links"><li><a href="${url('product', lang)}">ÉLYS NEST</a></li><li><a href="${url('contact', lang)}">${e(t(lang, 'footer.service'))}</a></li><li><a href="${url('delivery', lang)}">${e(t(lang, 'footer.delivery'))}</a></li></ul>
     <div class="lang-switch">${langLinks}</div>
   </div>
 </div>`;
@@ -140,32 +149,29 @@ function header(lang, page, { transparent = false } = {}) {
 function footer(lang) {
   const s = store.get('settings');
   const social = [['instagram', s.social?.instagram], ['pinterest', s.social?.pinterest]].filter(([, v]) => v);
+  const company = [s.legalName, s.address, s.companyId && `${t(lang, 'footer.companyId')} ${s.companyId}`, s.vatNumber && `${t(lang, 'footer.vat')} ${s.vatNumber}`].filter(Boolean);
+  const col = (title, links) => `<div><h2 class="footer-title">${e(t(lang, title))}</h2><ul>${links.map(([href, label]) => `<li><a href="${href}">${e(label)}</a></li>`).join('')}</ul></div>`;
+  const { newsletter } = require('./maison');
   return `<footer class="site-footer">
+  <div class="container footer-letter">
+    <div><p class="eyebrow">MAISON ÉLYS</p><h2 class="footer-letter-title">The Élys Letter</h2><p>${e(t(lang, 'letter.text'))}</p></div>
+    ${newsletter(lang, 'footer', { compact: true })}
+  </div>
   <div class="container footer-grid">
     <div class="footer-brand">
-      <a class="logo" href="${url('home', lang)}">${BRAND_MARK}<span>ELYSÉA</span></a>
-      <p class="eyebrow">${e(t(lang, 'brand.collection'))}</p>
-      <p>${e(t(lang, 'footer.tagline'))}</p>
+      <a class="footer-logo" href="${url('home', lang)}" aria-label="MAISON ÉLYS">${MONOGRAM}<span class="logo-word">MAISON ÉLYS</span></a>
+      <p class="footer-signature">Beauty deserves a place.</p>
+      ${company.length ? `<address class="footer-company">${company.map((x) => e(x)).join('<br>')}</address>` : ''}
+      ${s.contactEmail ? `<p><a href="mailto:${e(s.contactEmail)}">${e(s.contactEmail)}</a></p>` : ''}
       ${social.length ? `<div class="social">${social.map(([n, h]) => `<a href="${e(h)}" rel="noopener" target="_blank" aria-label="${n}">${icon(n)}</a>`).join('')}</div>` : ''}
     </div>
-    <div><h2 class="footer-title">${e(t(lang, 'footer.shop'))}</h2><ul>
-      <li><a href="${url('product', lang)}">${e(t(lang, 'nav.collection'))}</a></li>
-      <li><a href="${url('colors', lang)}">${e(t(lang, 'nav.colors'))}</a></li>
-      <li><a href="${url('product', lang)}#dimensions">${e(t(lang, 'footer.dimensions'))}</a></li>
-      <li><a href="${url('design', lang)}">${e(t(lang, 'nav.design'))}</a></li>
-      <li><a href="${url('materials', lang)}">${e(t(lang, 'nav.materials'))}</a></li>
-      <li><a href="${url('inspiration', lang)}">${e(t(lang, 'nav.inspiration'))}</a></li></ul></div>
-    <div><h2 class="footer-title">${e(t(lang, 'footer.help'))}</h2><ul>
-      <li><a href="${url('contact', lang)}">${e(t(lang, 'nav.contact'))}</a></li>
-      <li><a href="${url('contact', lang)}#faq">${e(t(lang, 'footer.faq'))}</a></li>
-      <li><a href="${url('cart', lang)}">${e(t(lang, 'nav.cart'))}</a></li></ul></div>
-    <div><h2 class="footer-title">${e(t(lang, 'footer.legal'))}</h2><ul>
-      <li><a href="${url('legalNotice', lang)}">${e(t(lang, 'footer.legalNotice'))}</a></li>
-      <li><a href="${url('terms', lang)}">${e(t(lang, 'footer.terms'))}</a></li>
-      <li><a href="${url('privacy', lang)}">${e(t(lang, 'footer.privacy'))}</a></li></ul></div>
+    ${col('footer.house', [[url('story', lang), t(lang, 'nav.story')], [url('journal', lang), t(lang, 'nav.journal')], [url('collections', lang), t(lang, 'nav.collections')], [url('inspiration', lang), t(lang, 'nav.inspiration')]])}
+    ${col('footer.shop', [[url('product', lang), 'ÉLYS NEST'], [url('colors', lang), t(lang, 'nav.colors')], [url('beauty', lang), t(lang, 'nav.beauty')], [url('design', lang), t(lang, 'nav.design')], [url('materials', lang), t(lang, 'nav.materials')]])}
+    ${col('footer.help', [[url('contact', lang), t(lang, 'footer.service')], [`${url('contact', lang)}#faq`, t(lang, 'footer.faq')], [url('delivery', lang), t(lang, 'footer.delivery')], [url('cart', lang), t(lang, 'nav.cart')]])}
+    ${col('footer.legal', [[url('legalNotice', lang), t(lang, 'footer.legalNotice')], [url('terms', lang), t(lang, 'footer.terms')], [url('privacy', lang), t(lang, 'footer.privacy')], [url('cookies', lang), t(lang, 'footer.cookies')]])}
   </div>
   <div class="container footer-bottom">
-    <span>© ${new Date().getFullYear()} ${e(s.legalName || s.storeName || 'ELYSÉA')}. ${e(t(lang, 'footer.rights'))}</span>
+    <span>© ${new Date().getFullYear()} ${e(s.legalName || s.storeName || 'MAISON ÉLYS')}. ${e(t(lang, 'footer.rights'))}</span>
     <span>${e(t(lang, 'footer.renders'))}</span>
   </div>
 </footer>`;
@@ -185,7 +191,7 @@ function cartDrawer(lang) {
 
 /** Dictionnaire minimal envoyé au JS client. */
 function clientI18n(lang) {
-  const keys = ['cart.empty', 'cart.emptyCta', 'cart.subtotal', 'cart.shipping', 'cart.shippingTbd', 'cart.free', 'cart.total', 'cart.checkout', 'cart.continue', 'cart.remove', 'cart.qty', 'cart.taxNote', 'cart.viewCart', 'cart.stockLimited', 'cart.discount',
+  const keys = ['letter.invalid', 'letter.sent', 'letter.error', 'letter.confirmed', 'letter.unsubscribed', 'letter.badlink', 'cart.empty', 'cart.emptyCta', 'cart.subtotal', 'cart.shipping', 'cart.shippingTbd', 'cart.free', 'cart.total', 'cart.checkout', 'cart.continue', 'cart.remove', 'cart.qty', 'cart.taxNote', 'cart.viewCart', 'cart.stockLimited', 'cart.discount',
     'product.added', 'product.inStock', 'product.lowStock', 'product.outOfStock', 'product.viewer.mirror', 'product.viewer.mirrorClose', 'product.viewer.pouf', 'product.viewer.poufIn', 'product.viewer.rotate', 'product.viewer.stop', 'product.viewer.fallback', 'product.zoom', 'product.viewer.part.lid', 'product.viewer.part.strut', 'product.viewer.part.tray', 'product.viewer.part.shell', 'product.viewer.part.mirror', 'product.viewer.part.hinge', 'product.viewer.part.ring', 'product.viewer.part.seat', 'product.viewer.part.back',
     'checkout.pay', 'checkout.payDemo', 'checkout.processing', 'checkout.noShipping', 'checkout.error', 'contact.form.success', 'contact.form.error', 'contact.form.sending', 'common.close'];
   return Object.fromEntries(keys.map((k) => [k, t(lang, k)]));
@@ -201,12 +207,13 @@ function page(opts) {
   const o = origin(req);
   const canonicalPath = opts.canonical || (ROUTES[pg] ? url(pg, lang) : req.url.split('?')[0]);
   const ogImage = `${o}${opts.image || '/img/renders/hero-1400.jpg'}`;
-  const alternates = ROUTES[pg] && !noindex
-    ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${o}${url(pg, l)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${o}${url(pg, 'fr')}">`
+  const altOf = opts.altPath || (ROUTES[pg] ? (l) => url(pg, l) : null);
+  const alternates = altOf && !noindex
+    ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${o}${altOf(l)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${o}${altOf('fr')}">`
     : '';
   const s = store.get('settings');
-  const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: s.storeName || 'ELYSÉA', url: o, logo: `${o}/img/logo.svg`, ...(s.contactEmail ? { email: s.contactEmail } : {}) };
-  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'ELYSÉA', url: o, inLanguage: lang };
+  const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: s.storeName || 'MAISON ÉLYS', url: o, logo: `${o}/img/brand/app-icon-512.png`, slogan: 'Beauty deserves a place.', ...(s.contactEmail ? { email: s.contactEmail } : {}) };
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'MAISON ÉLYS', url: o, inLanguage: lang };
   const ld = [orgLd, site, ...jsonld].map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('');
   return `<!doctype html>
 <html lang="${lang}">
@@ -219,7 +226,7 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="ro
 <link rel="canonical" href="${o}${canonicalPath}">
 ${alternates}
 <meta property="og:type" content="${pg === 'product' ? 'product' : 'website'}">
-<meta property="og:site_name" content="ELYSÉA">
+<meta property="og:site_name" content="MAISON ÉLYS">
 <meta property="og:title" content="${e(title)}">
 <meta property="og:description" content="${e(description)}">
 <meta property="og:url" content="${o}${canonicalPath}">
@@ -228,18 +235,19 @@ ${alternates}
 <meta name="twitter:image" content="${ogImage}">
 <meta property="og:locale" content="${LOCALES[lang]}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3ede4">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#EAE2D9">
+<link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${opts.preload || ''}
 <link rel="stylesheet" href="${asset('/css/site.css')}">
 <script type="importmap" nonce="${nonce}">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 ${ld}
 </head>
 <body class="${bodyClass}" data-lang="${lang}">
-${header(lang, pg, { transparent: transparentHeader })}
+${header(lang, pg, { transparent: transparentHeader, altPath: opts.altPath })}
 <main id="main" tabindex="-1">
 ${body}
 </main>

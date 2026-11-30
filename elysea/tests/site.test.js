@@ -8,8 +8,8 @@ test.before(async () => { s = await startServer(); });
 test.after(async () => { await s.stop(); });
 
 const PAGES = {
-  fr: ['/fr/', '/fr/coiffeuse-elysea', '/fr/conception', '/fr/matieres-et-finitions', '/fr/inspiration', '/fr/contact', '/fr/panier', '/fr/commande', '/fr/mentions-legales', '/fr/conditions-generales-de-vente', '/fr/confidentialite'],
-  en: ['/en/', '/en/elysea-vanity', '/en/design', '/en/materials-and-finishes', '/en/inspiration', '/en/contact', '/en/bag', '/en/checkout', '/en/legal-notice', '/en/terms-of-sale', '/en/privacy']
+  fr: ['/fr/', '/fr/elys-nest', '/fr/conception', '/fr/matieres-et-finitions', '/fr/inspiration', '/fr/contact', '/fr/panier', '/fr/commande', '/fr/mentions-legales', '/fr/conditions-generales-de-vente', '/fr/confidentialite'],
+  en: ['/en/', '/en/elys-nest', '/en/design', '/en/materials-and-finishes', '/en/inspiration', '/en/contact', '/en/bag', '/en/checkout', '/en/legal-notice', '/en/terms-of-sale', '/en/privacy']
 };
 
 test('toutes les pages répondent 200 en FR et EN, avec lang, title, description et CSP', async () => {
@@ -33,9 +33,9 @@ test('la racine redirige selon Accept-Language', async () => {
 });
 
 test('SEO : canonical, hreflang, Open Graph et données structurées Product', async () => {
-  const r = await s.req('GET', '/fr/coiffeuse-elysea');
-  assert.match(r.text, /<link rel="canonical" href="http:\/\/[^"]+\/fr\/coiffeuse-elysea">/);
-  assert.match(r.text, /hreflang="en" href="[^"]+\/en\/elysea-vanity"/);
+  const r = await s.req('GET', '/fr/elys-nest');
+  assert.match(r.text, /<link rel="canonical" href="http:\/\/[^"]+\/fr\/elys-nest">/);
+  assert.match(r.text, /hreflang="en" href="[^"]+\/en\/elys-nest"/);
   assert.match(r.text, /hreflang="x-default"/);
   assert.match(r.text, /<meta property="og:image"/);
   const blocks = [...r.text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -56,7 +56,7 @@ test('pages privées en noindex, sitemap et robots', async () => {
   assert.match((await s.req('GET', '/fr/panier')).text, /noindex/);
   assert.match((await s.req('GET', '/fr/commande')).text, /noindex/);
   const sm = await s.req('GET', '/sitemap.xml');
-  assert.match(sm.text, /<loc>[^<]+\/en\/elysea-vanity<\/loc>/);
+  assert.match(sm.text, /<loc>[^<]+\/en\/elys-nest<\/loc>/);
   assert.doesNotMatch(sm.text, /panier|checkout/);
   const rb = await s.req('GET', '/robots.txt');
   assert.match(rb.text, /Disallow: \/admin/);

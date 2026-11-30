@@ -12,7 +12,7 @@ const COLORS = ['creme', 'rayures-beige-cafe', 'rayures-bleu-ciel', 'rayures-ter
 test('les 13 coloris sont proposés, avec leur photo', async () => {
   const api = (await s.req('GET', '/api/product?lang=fr')).json;
   assert.deepEqual(api.variants.map((v) => v.id), COLORS);
-  const page = (await s.req('GET', '/fr/coiffeuse-elysea')).text;
+  const page = (await s.req('GET', '/fr/elys-nest')).text;
   for (const id of COLORS) assert.match(page, new RegExp(`name="variant" value="${id}"`), id);
   assert.match(page, /13 coloris/);
   for (const id of ['vert-sauge', 'leopard', 'bordeaux']) {
@@ -22,22 +22,24 @@ test('les 13 coloris sont proposés, avec leur photo', async () => {
 });
 
 test('galerie : seules les photos du coloris choisi sont visibles', async () => {
-  const page = (await s.req('GET', '/fr/coiffeuse-elysea?coloris=bordeaux')).text;
+  const page = (await s.req('GET', '/fr/elys-nest?coloris=bordeaux')).text;
   assert.match(page, /value="bordeaux" data-name="Bordeaux" checked/);
   const thumbs = [...page.matchAll(/<button class="thumb[^"]*"[^>]*data-variant="([^"]*)"[^>]*>/g)].map((m) => ({ v: m[1], hidden: / hidden>?$/.test(m[0].slice(0, -1)) || m[0].includes(' hidden') }));
   assert.ok(thumbs.filter((t) => !t.hidden).every((t) => t.v === 'bordeaux' || t.v === ''), 'pas de photo d’un autre coloris');
   assert.ok(thumbs.some((t) => t.v === 'bordeaux' && !t.hidden));
   assert.match(page, /class="gallery-slide is-active"[^>]*data-variant="bordeaux"/);
   // coloris inconnu : premier coloris
-  const def = (await s.req('GET', '/fr/coiffeuse-elysea?coloris=inconnu')).text;
+  const def = (await s.req('GET', '/fr/elys-nest?coloris=inconnu')).text;
   assert.match(def, /value="creme" data-name="Crème blanc" checked/, 'coloris principal : crème blanc');
   assert.match(def, /class="gallery-slide is-active"[^>]*data-variant="creme"/);
 });
 
-test('accueil : section coloris avec un lien par coloris', async () => {
-  const page = (await s.req('GET', '/en/')).text;
-  assert.match(page, /One silhouette, many moods\./);
-  for (const id of COLORS) assert.match(page, new RegExp(`/en/elysea-vanity\\?coloris=${id}#buy`), id);
+test('collection ÉLYS BEAUTY : un lien par coloris ; accueil : collection signature', async () => {
+  const page = (await s.req('GET', '/en/collections/elys-beauty')).text;
+  for (const id of COLORS) assert.match(page, new RegExp(`/en/elys-nest\\?coloris=${id}#buy`), id);
+  const home = (await s.req('GET', '/en/')).text;
+  assert.match(home, /ÉLYS NEST, in four lights\./);
+  for (const id of ['bordeaux', 'camel', 'gris-anthracite', 'bleu-nuit']) assert.match(home, new RegExp(`/en/elys-nest\\?coloris=${id}#buy`), id);
 });
 
 test('panier : la miniature et le nom suivent le coloris', async () => {
@@ -50,7 +52,7 @@ test('panier : la miniature et le nom suivent le coloris', async () => {
 });
 
 test('fiche produit : cotes de la fiche fabricant, sans anciennes valeurs', async () => {
-  const page = (await s.req('GET', '/fr/coiffeuse-elysea')).text;
+  const page = (await s.req('GET', '/fr/elys-nest')).text;
   for (const v of ['63 cm', '77 cm', '46 cm', '45 cm', '&lt; 0,5 m²']) assert.ok(page.includes(v), v);
   assert.match(page, /73 cm — cote figurant sur le schéma du fabricant, point de référence non précisé/);
   for (const old of ['65 × 65', '83 cm', 'Ø 65', '0,35 m³', '35 kg', 'côtelé', 'demi-lune', 'contreplaqué', 'mousse haute densité']) assert.ok(!page.includes(old), `ancienne mention : ${old}`);
@@ -65,7 +67,7 @@ test('fiche produit : cotes de la fiche fabricant, sans anciennes valeurs', asyn
 });
 
 test('aucune ancienne mention dans le site (FR et EN)', async () => {
-  const pages = ['/fr/', '/fr/conception', '/fr/matieres-et-finitions', '/fr/contact', '/en/', '/en/elysea-vanity', '/en/materials-and-finishes', '/en/contact'];
+  const pages = ['/fr/', '/fr/conception', '/fr/matieres-et-finitions', '/fr/contact', '/en/', '/en/elys-nest', '/en/materials-and-finishes', '/en/contact'];
   for (const p of pages) {
     const html = (await s.req('GET', p)).text;
     for (const old of ['65 × 65', '83 cm', 'Ø 65', '65 cm', '0,35 m³', '0.35 m³', 'côtelé', 'demi-lune', 'half-moon', 'ribbed', 'plywood', 'contreplaqué']) assert.ok(!html.includes(old), `${p} : ${old}`);

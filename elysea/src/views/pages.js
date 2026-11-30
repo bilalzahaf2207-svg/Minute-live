@@ -67,7 +67,7 @@ function productJsonLd(req, lang) {
   });
   return {
     '@context': 'https://schema.org', '@type': 'Product',
-    name: L(p.name, lang), sku: p.sku, brand: { '@type': 'Brand', name: 'ELYSÉA' },
+    name: L(p.name, lang), sku: p.sku, brand: { '@type': 'Brand', name: 'MAISON ÉLYS' },
     description: t(lang, 'product.description'),
     image: p.gallery.slice(0, 6).map((g) => `${o}${g.src}-${g.widths[g.widths.length - 1]}.jpg`),
     color: p.variants.map((v) => L(v.name, lang)).join(', '),
@@ -94,39 +94,72 @@ function breadcrumb(req, lang, trail) {
 /* ------------------------------------------------------------------ */
 function home(ctx) {
   const { lang } = ctx; const T = tx(lang);
+  const maison = require('./maison');
+  const { c, productsIn } = maison.catalog();
+  const p = store.get('product');
   const testimonials = store.get('testimonials').filter((x) => x.published !== false && L(x.text, lang));
   const heroSrc = (id, ws, fmt) => ws.map((w) => `/img/renders/${id}-${w}.${fmt} ${w}w`).join(', ');
-  const hero = `<section class="hero hero-atelier" data-hero>
-  <div class="hero-media" data-parallax="0.18">
+  const beautyUrl = require('../i18n').collectionUrl('elys-beauty', lang);
+
+  /* 1. Hero immersif */
+  const hero = `<section class="hero hero-atelier hero-maison" data-hero>
+  <div class="hero-media" data-parallax="0.14">
     <picture>
       <source media="(max-width: 720px)" type="image/avif" srcset="${heroSrc('hero-portrait', [500, 750, 1000], 'avif')}" sizes="100vw">
       <source media="(max-width: 720px)" type="image/webp" srcset="${heroSrc('hero-portrait', [500, 750, 1000], 'webp')}" sizes="100vw">
       <source media="(max-width: 720px)" srcset="${heroSrc('hero-portrait', [500, 750, 1000], 'jpg')}" sizes="100vw">
       <source type="image/avif" srcset="${heroSrc('hero', [800, 1400, 2400], 'avif')}" sizes="100vw">
       <source type="image/webp" srcset="${heroSrc('hero', [800, 1400, 2400], 'webp')}" sizes="100vw">
-      <img src="/img/renders/hero-1400.jpg" srcset="${heroSrc('hero', [800, 1400, 2400], 'jpg')}" sizes="100vw" width="2400" height="1350" alt="${e(lang === 'fr' ? 'Coiffeuse ELYSÉA fermée, présentée devant une niche en arche, lumière rasante d’une fenêtre — image de synthèse' : 'ELYSÉA vanity closed, shown before an arched niche in raking window light — computer-generated image')}" fetchpriority="high" decoding="async">
+      <img src="/img/renders/hero-1400.jpg" srcset="${heroSrc('hero', [800, 1400, 2400], 'jpg')}" sizes="100vw" width="2400" height="1350" alt="${e(t(lang, 'home.hero.alt'))}" fetchpriority="high" decoding="async">
     </picture>
   </div>
   <div class="hero-veil"></div>
   <div class="hero-content container">
     <div class="hero-panel">
-      <p class="eyebrow reveal">${T('home.hero.eyebrow')}</p>
-      <h1 class="hero-title reveal" style="--d:.08s">${T('home.hero.title')}</h1>
-      <p class="hero-slogan reveal" style="--d:.16s">${T('home.hero.slogan')}</p>
-      <div class="hero-offer reveal" style="--d:.22s">
-        <span class="hero-offer-label">${T('home.hero.offer')}</span>
-        ${priceBlock(lang, { size: 'price-hero' })}
-      </div>
-      <div class="hero-ctas reveal" style="--d:.28s">
-        <a class="btn" href="${url('product', lang)}#buy">${T('home.hero.ctaBuy')}</a>
-        <a class="btn btn-outline" href="${url('product', lang)}">${T('home.hero.ctaDiscover')}</a>
+      <h1 class="hero-title reveal">MAISON ÉLYS</h1>
+      <p class="hero-signature reveal" style="--d:.1s">Beauty deserves a place.</p>
+      <p class="hero-slogan reveal" style="--d:.18s">${T('home.hero.sub')}</p>
+      <div class="hero-ctas reveal" style="--d:.26s">
+        <a class="btn" href="${beautyUrl}">${T('home.hero.ctaCollection')}</a>
+        <a class="btn btn-outline" href="${url('product', lang)}">ÉLYS NEST · <span data-price-now>${formatMoney(variantPricing(p, p.variants.find((v) => v.active !== false) || p.variants[0]).price, lang)}</span></a>
       </div>
     </div>
   </div>
-  <a class="hero-scroll" href="#sequence-start" aria-label="${T('home.hero.scroll')}"><span>${T('home.hero.scroll')}</span><i></i></a>
+  <a class="hero-scroll" href="#signature" aria-label="${T('home.hero.scroll')}"><span>${T('home.hero.scroll')}</span><i></i></a>
 </section>`;
 
-  // Séquence cinématique : fermée → ouverture → rangement → assise
+  /* 2. Collection signature : grandes images des finitions emblématiques (données réelles) */
+  const signatureIds = ['bordeaux', 'camel', 'gris-anthracite', 'bleu-nuit'];
+  const sig = signatureIds.map((id) => p.variants.find((v) => v.id === id && v.active !== false)).filter(Boolean);
+  const signature = `<section class="section signature chapter" id="signature">
+  <div class="container section-head section-head-row">
+    <div><p class="eyebrow reveal">${T('home.signature.eyebrow')}</p><h2 class="display reveal">${T('home.signature.title')}</h2></div>
+    <div><p class="lead reveal">${T('home.signature.text')}</p><a class="link-arrow reveal" href="${url('colors', lang)}">${T('home.signature.link', { n: p.variants.filter((v) => v.active !== false).length })} ${icon('arrow')}</a></div>
+  </div>
+  <ul class="signature-grid container">${sig.map((v, i) => { const g = p.gallery.find((x) => x.id === v.image); return `<li class="signature-item reveal" style="--d:${i * 0.08}s"><a href="${url('product', lang)}?coloris=${encodeURIComponent(v.id)}#buy"><figure class="frame frame-tall">${g ? picture(g, lang, { sizes: '(max-width: 900px) 70vw, 24vw' }) : ''}</figure><span class="signature-name">ÉLYS NEST</span><span class="signature-finish">${e(L(v.name, lang))}</span></a></li>`; }).join('')}</ul>
+</section>`;
+
+  /* 3. Produit vedette */
+  const featured = `<section class="section featured chapter" id="elys-nest">
+  <div class="container split">
+    <div class="split-media"><figure class="frame frame-tall reveal" data-parallax="-0.05">${render('studio-open-all', lang, { sizes: '(max-width: 900px) 100vw, 48vw', alt: t(lang, 'home.featured.alt') })}</figure></div>
+    <div class="split-text">
+      <p class="eyebrow reveal">${T('home.featured.eyebrow')}</p>
+      <h2 class="display reveal">ÉLYS NEST</h2>
+      <p class="featured-sub reveal">${T('home.featured.sub')}</p>
+      <p class="lead reveal">${T('home.featured.text')}</p>
+      <ul class="spec-list reveal">${specItems(p, lang).split('\n').filter((x) => x.includes('<li')).slice(0, 4).join('')}</ul>
+      <div class="reveal">${priceBlock(lang, { size: 'price-lg' })}<span class="tax-note">${T('product.taxIncluded')}</span></div>
+      <div class="cta-buttons reveal">
+        <a class="btn btn-dark" href="${url('product', lang)}#buy">${T('home.featured.cta')}</a>
+        <button class="btn btn-outline" type="button" data-quick-add>${T('home.cta.button')}</button>
+        <a class="link-arrow" href="${url('product', lang)}#viewer">${icon('cube')} ${T('home.cta.view3d')}</a>
+      </div>
+    </div>
+  </div>
+</section>`;
+
+  // Séquence cinématique (mécanisme réel) : fermée → ouverture → rangement → assise
   const SEQ_N = 48;
   const caps = [['seq.1', 0, 0.2], ['seq.2', 0.2, 0.47], ['seq.3', 0.47, 0.66], ['seq.4', 0.66, 1.01]];
   const statics = [0, 22, 30, 47];
@@ -140,93 +173,43 @@ function home(ctx) {
   </div>
 </section>`;
 
-  const manifesto = `<section class="section manifesto">
-  <div class="container narrow center">
-    <span class="manifesto-mark reveal" aria-hidden="true">${icon('monogram')}</span>
-    <p class="manifesto-text reveal">${T('home.manifesto.text')}</p>
-    <p class="manifesto-sign reveal">${T('home.manifesto.sign')}</p>
-  </div>
-</section>`;
-
-  const concept = `<section class="section concept chapter" id="concept">
-  <div class="container split">
-    <div class="split-text">
-      <p class="eyebrow reveal">${T('home.concept.eyebrow')}</p>
-      <h2 class="display reveal">${T('home.concept.title')}</h2>
-      <p class="lead reveal">${T('home.concept.text')}</p>
-      <a class="link-arrow reveal" href="${url('design', lang)}">${T('home.concept.link')} ${icon('arrow')}</a>
-    </div>
-    <div class="split-media">
-      <figure class="frame frame-tall reveal" data-parallax="-0.06">${render('studio-threequarter', lang, { sizes: '(max-width: 900px) 100vw, 45vw' })}</figure>
-      <figure class="frame frame-float reveal" style="--d:.12s">${render('studio-open-all', lang, { sizes: '(max-width: 900px) 50vw, 20vw', alt: lang === 'fr' ? 'Miroir relevé et pouf sorti' : 'Mirror raised and stool out' })}</figure>
-    </div>
-  </div>
-</section>`;
-
-  const benefitIcons = ['mirror', 'drawer', 'seat', 'compact'];
-  const benefits = `<section class="section benefits chapter">
+  /* 4. L'expérience MAISON ÉLYS */
+  const pillars = ['design', 'function', 'materials', 'comfort', 'elegance'];
+  const experience = `<section class="section section-dark experience chapter">
   <div class="container">
-    <div class="section-head">
-      <p class="eyebrow reveal">${T('home.benefits.eyebrow')}</p>
-      <h2 class="display reveal">${T('home.benefits.title')}</h2>
-    </div>
-    <ol class="benefit-grid">${[1, 2, 3, 4].map((i) => `<li class="benefit reveal" style="--d:${(i - 1) * 0.08}s"><span class="benefit-icon">${icon(benefitIcons[i - 1])}</span><h3>${T(`home.benefits.${i}.title`)}</h3><p>${T(`home.benefits.${i}.text`)}</p></li>`).join('')}</ol>
+    <div class="section-head"><p class="eyebrow reveal">${T('home.experience.eyebrow')}</p><h2 class="display reveal">${T('home.experience.title')}</h2></div>
+    <ol class="pillars">${pillars.map((k, i) => `<li class="pillar reveal" style="--d:${i * 0.06}s"><span class="pillar-num">0${i + 1}</span><h3>${T(`pillar.${k}.title`)}</h3><p>${T(`pillar.${k}.text`)}</p></li>`).join('')}</ol>
   </div>
 </section>`;
 
-  const steps = [['step-open', 1], ['step-organize', 2], ['step-close', 3]];
-  const how = `<section class="section how chapter">
-  <div class="container">
-    <div class="section-head section-head-row">
-      <div><p class="eyebrow reveal">${T('home.how.eyebrow')}</p><h2 class="display reveal">${T('home.how.title')}</h2></div>
-      <div><p class="lead reveal">${T('home.how.text')}</p><a class="link-arrow reveal" href="${url('design', lang)}">${T('home.how.link')} ${icon('arrow')}</a></div>
-    </div>
-    <ol class="steps">${steps.map(([img, n], i) => `<li class="step reveal" style="--d:${i * 0.1}s">
-      <figure class="frame">${render(img, lang, { sizes: '(max-width: 900px) 100vw, 33vw', alt: t(lang, `design.step${n}.title`) })}</figure>
-      <div class="step-meta"><span class="step-num">${T(`design.step${n}.number`)}</span><span class="step-label">${T(`design.step${n}.label`)}</span></div>
-      <h3>${T(`design.step${n}.title`)}</h3><p>${T(`design.step${n}.text`)}</p></li>`).join('')}</ol>
-  </div>
-</section>`;
-
-  const prod = store.get('product');
-  const colorVariants = prod.variants.filter((v) => v.active !== false);
-  const colors = colorVariants.length > 1 ? `<section class="section colors-teaser chapter">
+  /* 5. Par collection */
+  const shop = `<section class="section shop-collections chapter">
   <div class="container section-head section-head-row">
-    <div><p class="eyebrow reveal">${T('home.colors.eyebrow')}</p><h2 class="display reveal">${T('home.colors.title')}</h2></div>
-    <div><p class="lead reveal">${T('home.colors.text')}</p><a class="link-arrow reveal" href="${url('colors', lang)}">${T('home.colors.link')} ${icon('arrow')}</a></div>
+    <div><p class="eyebrow reveal">${T('nav.collections')}</p><h2 class="display reveal">${T('home.shop.title')}</h2></div>
+    <a class="link-arrow reveal" href="${url('collections', lang)}">${T('home.shop.link')} ${icon('arrow')}</a>
   </div>
-  <div class="rail color-rail" data-rail tabindex="0" aria-label="${T('home.colors.eyebrow')}">
-    ${colorVariants.map((v) => { const g = prod.gallery.find((x) => x.id === v.image); return `<a class="color-card" href="${url('product', lang)}?coloris=${encodeURIComponent(v.id)}#buy"><figure class="frame frame-square">${g ? picture(g, lang, { sizes: '(max-width: 900px) 62vw, 22vw' }) : ''}</figure><span class="color-name"><span class="sw sw-${e(v.pattern || 'stripes')}" style="--a:${e(v.swatch?.[0] || '#ccc')};--b:${e(v.swatch?.[1] || v.swatch?.[0] || '#999')}" aria-hidden="true"></span>${e(L(v.name, lang))}</span></a>`; }).join('')}
-  </div>
-</section>` : '';
-
-  const materials = `<section class="section materials-teaser chapter section-dark">
-  <div class="container split split-reverse">
-    <div class="split-media">
-      <figure class="frame frame-square zoomable reveal" data-zoom>${render('macro-fabric', lang, { sizes: '(max-width: 900px) 100vw, 50vw' })}</figure>
-    </div>
-    <div class="split-text">
-      <p class="eyebrow reveal">${T('home.materials.eyebrow')}</p>
-      <h2 class="display reveal">${T('home.materials.title')}</h2>
-      <p class="lead reveal">${T('home.materials.text')}</p>
-      <ul class="spec-list reveal">
-        <li><span>${T('product.materials.fabric')}</span><span>${T('product.materials.fabricValue')}</span></li>
-        <li><span>${T('product.materials.structure')}</span><span>${T('product.materials.structureValue')}</span></li>
-        <li><span>${T('product.materials.padding')}</span><span>${T('product.materials.paddingValue')}</span></li>
-      </ul>
-      <a class="link-arrow reveal" href="${url('materials', lang)}">${T('home.materials.link')} ${icon('arrow')}</a>
-    </div>
-  </div>
+  <div class="container"><ul class="collection-grid">${c.collections.map((x) => maison.collectionCard(x, lang, productsIn(x.slug).reduce((n, pp) => n + pp.variants.filter((v) => v.active !== false).length, 0))).join('')}</ul></div>
 </section>`;
 
-  const interiors = ['bedroom', 'suite', 'apartment', 'dressing', 'minimal'];
-  const inspiration = `<section class="section inspiration-teaser chapter">
+  /* 6. Art de vivre (mises en situation — images de synthèse, signalées) */
+  const lifestyle = `<section class="section lifestyle chapter">
   <div class="container section-head section-head-row">
-    <div><p class="eyebrow reveal">${T('home.inspiration.eyebrow')}</p><h2 class="display reveal">${T('home.inspiration.title')}</h2></div>
+    <div><p class="eyebrow reveal">${T('home.lifestyle.eyebrow')}</p><h2 class="display reveal">${T('home.lifestyle.title')}</h2></div>
     <a class="link-arrow reveal" href="${url('inspiration', lang)}">${T('home.inspiration.link')} ${icon('arrow')}</a>
   </div>
-  <div class="rail" data-rail tabindex="0" aria-label="${T('home.inspiration.title')}">
-    ${interiors.map((k) => `<a class="rail-card" href="${url('inspiration', lang)}#${k}"><figure class="frame frame-wide">${render(`interior-${k}`, lang, { sizes: '(max-width: 900px) 85vw, 60vw', alt: t(lang, `inspiration.${k}.title`) })}</figure><span class="rail-caption">${T(`inspiration.${k}.title`)}</span></a>`).join('')}
+  <div class="container lifestyle-grid">
+    ${[['interior-suite', 'suite', 'lf-a'], ['interior-dressing', 'dressing', 'lf-b'], ['macro-fabric', null, 'lf-c'], ['interior-minimal', 'minimal', 'lf-d']].map(([id, k, cls], i) => `<a class="lifestyle-item ${cls} reveal" style="--d:${i * 0.08}s" href="${url('inspiration', lang)}${k ? `#${k}` : ''}"><figure class="frame">${render(id, lang, { sizes: '(max-width: 900px) 100vw, 50vw', alt: k ? t(lang, `inspiration.${k}.title`) : t(lang, 'story.alt.fabric') })}</figure>${k ? `<span class="rail-caption">${T(`inspiration.${k}.title`)}</span>` : ''}</a>`).join('')}
+  </div>
+  <p class="container fineprint">${T('footer.renders')}</p>
+</section>`;
+
+  /* 7. Histoire de la maison */
+  const brand = `<section class="section brand-story">
+  <div class="container narrow center">
+    <span class="manifesto-mark reveal" aria-hidden="true">${icon('monogram')}</span>
+    <p class="eyebrow reveal">${T('nav.story')}</p>
+    <p class="manifesto-text reveal">${T('home.story.text')}</p>
+    <a class="link-arrow reveal" href="${url('story', lang)}">${T('home.story.link')} ${icon('arrow')}</a>
   </div>
 </section>`;
 
@@ -235,19 +218,13 @@ function home(ctx) {
   <div class="testimonial-grid">${testimonials.map((x) => `<figure class="testimonial reveal"><blockquote>${e(L(x.text, lang))}</blockquote><figcaption>${e(x.author || '')}${x.city ? ` · ${e(x.city)}` : ''}</figcaption></figure>`).join('')}</div>
 </div></section>` : '';
 
-  const cta = `<section class="section cta-final">
-  <div class="container cta-grid">
-    <figure class="frame frame-tall reveal">${render('studio-mirror', lang, { sizes: '(max-width: 900px) 100vw, 40vw' })}</figure>
-    <div class="cta-text">
-      <p class="eyebrow reveal">${T('home.cta.eyebrow')}</p>
-      <h2 class="display reveal">${T('home.cta.title')}</h2>
-      <p class="lead reveal">${T('home.cta.text')}</p>
-      <div class="reveal">${priceBlock(lang, { size: 'price-lg' })}</div>
-      <div class="cta-buttons reveal">
-        <button class="btn btn-dark" type="button" data-quick-add>${T('home.cta.button')}</button>
-        <a class="btn btn-outline" href="${url('product', lang)}#viewer">${icon('cube')} ${T('home.cta.view3d')}</a>
-      </div>
-    </div>
+  /* 8. The Élys Letter */
+  const letter = `<section class="section letter" id="letter">
+  <div class="container narrow center">
+    <p class="eyebrow reveal">MAISON ÉLYS</p>
+    <h2 class="display reveal">The Élys Letter</h2>
+    <p class="lead reveal">${T('letter.text')}</p>
+    <div class="reveal">${maison.newsletter(lang, 'home')}</div>
   </div>
   <div class="container">${reassurance(lang)}</div>
 </section>`;
@@ -257,7 +234,7 @@ function home(ctx) {
     transparentHeader: 'light', bodyClass: 'page-home', scripts: ['/js/sequence.js'],
     preload: `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero', [800, 1400, 2400], 'avif')}" imagesizes="100vw" media="(min-width: 721px)"><link rel="preload" as="image" type="image/avif" imagesrcset="${heroSrc('hero-portrait', [500, 750, 1000], 'avif')}" imagesizes="100vw" media="(max-width: 720px)">`,
     jsonld: [productJsonLd(ctx.req, lang)],
-    body: hero + sequence + manifesto + concept + benefits + how + colors + materials + inspiration + testi + cta
+    body: hero + signature + featured + sequence + experience + shop + lifestyle + brand + testi + letter
   });
 }
 
@@ -323,8 +300,8 @@ function product(ctx) {
   const variantData = variants.map((v) => { const x = variantPricing(p, v); return { id: v.id, stock: v.stock, price: x.price, compareAt: x.compareAt, image: v.image, fabric: { pattern: v.pattern || 'stripes', colors: v.swatch } }; });
 
   const buybox = `<div class="buybox" id="buy">
-  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="${url('home', lang)}">${T('nav.home')}</a><span>/</span><span aria-current="page">${T('product.breadcrumb')}</span></nav>
-  <p class="eyebrow">${T('product.eyebrow')}</p>
+  <nav class="crumbs" aria-label="${T('nav.breadcrumb')}"><a href="${url('home', lang)}">${T('nav.home')}</a><span>/</span><a href="${url('collections', lang)}">${T('nav.collections')}</a><span>/</span><a href="${require('../i18n').collectionUrl(p.collection || 'elys-beauty', lang)}">ÉLYS BEAUTY</a><span>/</span><span aria-current="page">${e(L(p.name, lang))}</span></nav>
+  <p class="eyebrow"><a href="${require('../i18n').collectionUrl(p.collection || 'elys-beauty', lang)}">ÉLYS BEAUTY</a></p>
   <h1 class="product-title">${e(L(p.name, lang))}</h1>
   <p class="product-tagline">${e(L(p.tagline, lang))}</p>
   <div class="buy-price">${priceBlock(lang, { size: 'price-lg' })}<span class="tax-note">${T('product.taxIncluded')} · ${T('product.shippingCalculated')}</span></div>
@@ -357,7 +334,7 @@ ${specItems(p, lang)}
         ${['structure', 'padding', 'fabric', 'mirror'].map((k) => `<li><span>${T(`product.materials.${k}`)}</span><span>${T(`product.materials.${k}Value`)}</span></li>`).join('')}
       </ul><p class="fineprint">${T('materials.note')}</p></div></details>
     <details><summary>${T('product.acc.delivery')}${icon('plus', 'faq-icon')}</summary><div>
-      <p>${e(faqAnswer({ policy: 'delivery' }, lang))}</p><p>${e(faqAnswer({ policy: 'returns' }, lang))}</p></div></details>
+      <p>${e(faqAnswer({ policy: 'delivery' }, lang))}</p><p>${e(faqAnswer({ policy: 'returns' }, lang))}</p><p><a class="link-arrow" href="${url('delivery', lang)}">${T('footer.delivery')} ${icon('arrow')}</a></p></div></details>
     <details><summary>${T('product.acc.care')}${icon('plus', 'faq-icon')}</summary><div><p>${e(faqAnswer({ policy: 'care' }, lang))}</p></div></details>
   </div>
 </div>`;
@@ -719,12 +696,13 @@ function legal(ctx, kind) {
   const s = store.get('settings');
   const content = L(s.legal?.[kind], lang);
   const paras = content ? content.split(/\n{2,}/).map((p) => `<p>${e(p).replace(/\n/g, '<br>')}</p>`).join('') : `<p class="muted">${T('legal.pending')}</p><p><a class="link-arrow" href="${url('contact', lang)}">${T('nav.contact')} ${icon('arrow')}</a></p>`;
-  return page({ ...ctx, page: kind, title: `${t(lang, `legal.${kind}`)} | ELYSÉA`, description: t(lang, `legal.${kind}.description`), noindex: !content, bodyClass: 'page-legal', body: `<section class="section page-top"><div class="container narrow prose"><h1 class="display">${T(`legal.${kind}`)}</h1>${paras}</div></section>` });
+  return page({ ...ctx, page: kind, title: `${t(lang, `legal.${kind}`)} | MAISON ÉLYS`, description: t(lang, `legal.${kind}.description`), noindex: !content, bodyClass: 'page-legal', body: `<section class="section page-top"><div class="container narrow prose"><h1 class="display">${T(`legal.${kind}`)}</h1>${paras}</div></section>` });
 }
 
 function notFound(ctx) {
   const { lang } = ctx; const T = tx(lang);
-  return page({ ...ctx, page: 'notfound', title: `${t(lang, 'notFound.title')} | ELYSÉA`, noindex: true, body: `<section class="section page-top"><div class="container narrow center"><p class="eyebrow">404</p><h1 class="display">${T('notFound.title')}</h1><p class="lead">${T('notFound.text')}</p><a class="btn btn-dark" href="${url('home', lang)}">${T('notFound.cta')}</a></div></section>` });
+  return page({ ...ctx, page: 'notfound', title: `${t(lang, 'notFound.title')} | MAISON ÉLYS`, noindex: true, body: `<section class="section page-top"><div class="container narrow center"><p class="eyebrow">404</p><h1 class="display">${T('notFound.title')}</h1><p class="lead">${T('notFound.text')}</p><a class="btn btn-dark" href="${url('home', lang)}">${T('notFound.cta')}</a></div></section>` });
 }
 
-module.exports = { home, product, colors, design, materials, inspiration, contact, cart, checkout, confirmation, legal, notFound, faqAnswer, getOrder };
+const maison = require('./maison');
+module.exports = { home, product, colors, design, materials, inspiration, contact, cart, checkout, confirmation, legal, notFound, faqAnswer, getOrder, collections: maison.collections, universe: maison.universe, collection: maison.collection, story: maison.story, journal: maison.journal, article: maison.article, search: maison.search, delivery: maison.delivery, cookies: maison.cookies };

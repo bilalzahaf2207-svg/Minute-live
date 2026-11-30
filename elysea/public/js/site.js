@@ -1,5 +1,5 @@
 /**
- * ELYSÉA — interactions communes à toutes les pages.
+ * MAISON ÉLYS — interactions communes à toutes les pages.
  */
 import { cart, quote, money, t, esc, thumb } from './cart.js';
 
@@ -249,3 +249,46 @@ export function addToCart(variantId, qty) {
 
 window.ELYSEA_SITE = { addToCart, toast, openDrawer };
 document.documentElement.classList.remove('no-js');
+
+/* ---------------- The Élys Letter (double consentement) ---------------- */
+{
+  const T = (k) => window.ELYSEA?.i18n?.[k] || k;
+  document.querySelectorAll('[data-newsletter]').forEach((form) => {
+    const status = form.querySelector('[data-letter-status]');
+    const say = (msg, ok) => { status.textContent = msg; status.classList.toggle('is-ok', !!ok); status.classList.toggle('is-error', !ok); };
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const email = form.email.value.trim(), consent = form.consent.checked;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !consent) { say(T('letter.invalid'), false); (consent ? form.email : form.consent).focus(); return; }
+      const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+      try {
+        const r = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, consent, website: form.website.value, lang: window.ELYSEA?.lang, source: form.dataset.source }) });
+        if (r.ok) { say(T('letter.sent'), true); form.reset(); } else say(T(r.status === 422 ? 'letter.invalid' : 'letter.error'), false);
+      } catch (_) { say(T('letter.error'), false); }
+      btn.disabled = false;
+    });
+  });
+  // retour des liens de confirmation / désinscription
+  const flag = new URLSearchParams(location.search).get('newsletter');
+  const target = document.querySelector('#letter [data-letter-status]') || document.querySelector('[data-letter-status]');
+  if (flag && target) {
+    const map = { confirmed: ['letter.confirmed', true], unsubscribed: ['letter.unsubscribed', true], invalid: ['letter.badlink', false] };
+    const [k, ok] = map[flag] || [];
+    if (k) { target.textContent = T(k); target.classList.add(ok ? 'is-ok' : 'is-error'); target.closest('section, footer')?.scrollIntoView({ block: 'center' }); }
+  }
+}
+
+/* ---------------- Catalogue : tri et compteur ---------------- */
+document.querySelectorAll('[data-sortable]').forEach((box) => {
+  const grid = box.querySelector('[data-grid]'), sel = box.querySelector('[data-sort]'), count = box.querySelector('[data-count]');
+  const items = [...grid.children];
+  items.forEach((li, i) => (li.dataset.order = i));
+  const tpl = count ? count.textContent.replace(/\d+/, '{n}') : '';
+  const refresh = () => { if (count) count.textContent = tpl.replace('{n}', items.filter((li) => !li.hidden).length); };
+  sel?.addEventListener('change', () => {
+    const v = sel.value;
+    const key = { 'price-asc': (a, b) => a.dataset.price - b.dataset.price, 'price-desc': (a, b) => b.dataset.price - a.dataset.price, name: (a, b) => a.dataset.name.localeCompare(b.dataset.name) }[v] || ((a, b) => a.dataset.order - b.dataset.order);
+    [...items].sort(key).forEach((li) => grid.appendChild(li));
+  });
+  box.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setTimeout(refresh)));
+});

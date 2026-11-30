@@ -147,7 +147,7 @@ async function upload(req, query) {
 /* ----------------------------- page --------------------------------- */
 function adminPage(req, res) {
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Administration — ELYSÉA</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/img/favicon.svg">
+<title>Administration — MAISON ÉLYS</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/img/favicon.svg">
 <link rel="stylesheet" href="${asset('/css/admin.css')}"></head>
 <body><div id="app" data-langs='${e(JSON.stringify(i18n.LANGS))}'><p class="boot">Chargement…</p></div>
 <script type="module" src="${asset('/js/admin.js')}"></script></body></html>`;
@@ -241,6 +241,15 @@ async function handle(req, res, pathname, query) {
       if (b.sendShippedEmail && updated.status === 'shipped') { await mail.orderShipped(updated); await commerce.patchOrder(o.id, (x) => { x.emails.shipped = new Date().toISOString(); }); }
       return json(req, res, 200, commerce.getOrder(o.id));
     }
+  }
+  // The Élys Letter : abonnés (sans les jetons de confirmation) et export CSV
+  if (route === 'newsletter' && method === 'GET') {
+    return json(req, res, 200, store.get('newsletter').map(({ token, ...x }) => x));
+  }
+  if (route === 'newsletter.csv' && method === 'GET') {
+    const rows = store.get('newsletter').filter((x) => x.status === 'confirmed').map((x) => [x.email, x.lang, x.confirmedAt || '', x.consentAt || '', x.source || ''].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="elys-letter-abonnes.csv"', 'Cache-Control': 'no-store' });
+    return res.end(['email,langue,confirme_le,consentement_le,source', ...rows].join('\n'));
   }
   if (route === 'messages') {
     if (method === 'GET') return json(req, res, 200, store.get('messages'));

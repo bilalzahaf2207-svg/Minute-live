@@ -17,7 +17,7 @@ test('limitation de débit : un X-Forwarded-For forgé ne permet pas de la conto
 });
 
 test('paiement : la mention Stripe n’apparaît pas tant que Stripe n’est pas actif', async () => {
-  for (const p of ['/fr/', '/fr/coiffeuse-elysea', '/en/contact']) {
+  for (const p of ['/fr/', '/fr/elys-nest', '/en/contact']) {
     const html = (await s.req('GET', p)).text;
     assert.ok(!/Transactions chiffrées via Stripe|Encrypted transactions via Stripe/.test(html), p);
   }
@@ -31,14 +31,14 @@ test('en-têtes de sécurité présents sur les pages', async () => {
 });
 
 test('viewer : chaque commande a un nom accessible', async () => {
-  const html = (await s.req('GET', '/fr/coiffeuse-elysea')).text;
+  const html = (await s.req('GET', '/fr/elys-nest')).text;
   const btns = [...html.matchAll(/<button type="button" class="chip[^"]*" data-act="(\w+)"([^>]*)>/g)];
   assert.ok(btns.length >= 10);
   for (const [, act, attrs] of btns) assert.match(attrs, /aria-label="[^"]+"/, act);
 });
 
 test('galerie : seules les images de la diapositive active sont chargées d’emblée', async () => {
-  const html = (await s.req('GET', '/fr/coiffeuse-elysea')).text;
+  const html = (await s.req('GET', '/fr/elys-nest')).text;
   const stage = html.slice(html.indexOf('data-gallery-stage'), html.indexOf('gallery-thumbs'));
   const eager = (stage.match(/<img[^>]* src="/g) || []).length;
   const deferred = (stage.match(/data-src="/g) || []).length;

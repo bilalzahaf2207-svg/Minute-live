@@ -31,7 +31,7 @@ const config = {
     provider: env.MAIL_PROVIDER || (env.RESEND_API_KEY ? 'resend' : 'outbox'),
     resendKey: env.RESEND_API_KEY || '',
     resendBase: env.RESEND_API_BASE || 'https://api.resend.com',
-    from: env.MAIL_FROM || 'ELYSÉA <no-reply@example.com>'
+    from: env.MAIL_FROM || 'MAISON ÉLYS <no-reply@example.com>'
   },
   buildId: env.BUILD_ID || crypto.randomBytes(4).toString('hex')
 };

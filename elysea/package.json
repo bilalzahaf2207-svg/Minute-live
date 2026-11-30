@@ -2,7 +2,8 @@
   "name": "elysea",
   "version": "1.0.0",
   "private": true,
-  "description": "ELYSÉA — Smart Vanity Collection. Boutique e-commerce premium (Node, SSR, Three.js).",
+  "description": "MAISON ÉLYS — Beauty deserves a place. Boutique e-commerce premium (Node, SSR, Three.js).",
+  "brand": "MAISON ÉLYS",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
@@ -12,13 +13,16 @@
     "test:e2e": "node tests/e2e/run.mjs",
     "render": "node tools/render-images.mjs"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "three": "0.170.0"
   },
   "devDependencies": {
-    "@fontsource/cormorant-garamond": "5.1.0",
-    "@fontsource-variable/inter": "5.1.0"
+    "@fontsource-variable/inter": "5.1.0",
+    "@fontsource-variable/manrope": "5.2.6",
+    "@fontsource/cormorant-garamond": "5.1.0"
   },
   "license": "UNLICENSED"
 }

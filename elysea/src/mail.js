@@ -48,10 +48,10 @@ function layout(lang, title, inner) {
 <body style="margin:0;background:#f4efe8;font-family:Helvetica,Arial,sans-serif;color:#2b211b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe8;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fffdf9;border-radius:4px">
-<tr><td style="padding:36px 40px 8px;text-align:center;font-family:Georgia,serif;font-size:26px;letter-spacing:.28em;color:#2b211b">${e(s.storeName || 'ELYSÉA')}</td></tr>
+<tr><td style="padding:36px 40px 8px;text-align:center;font-family:Georgia,serif;font-size:26px;letter-spacing:.28em;color:#2b211b">${e(s.storeName || 'MAISON ÉLYS')}</td></tr>
 <tr><td style="padding:0 40px 8px;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a7766">${e(t(lang, 'brand.collection'))}</td></tr>
 <tr><td style="padding:24px 40px 40px;font-size:15px;line-height:1.6">${inner}</td></tr>
-<tr><td style="padding:20px 40px;border-top:1px solid #eadfd2;font-size:12px;color:#8a7766;text-align:center">${e(s.legalName || s.storeName || 'ELYSÉA')}${s.contactEmail ? ` · <a href="mailto:${e(s.contactEmail)}" style="color:#8a7766">${e(s.contactEmail)}</a>` : ''}</td></tr>
+<tr><td style="padding:20px 40px;border-top:1px solid #eadfd2;font-size:12px;color:#8a7766;text-align:center">${e(s.legalName || s.storeName || 'MAISON ÉLYS')}${s.contactEmail ? ` · <a href="mailto:${e(s.contactEmail)}" style="color:#8a7766">${e(s.contactEmail)}</a>` : ''}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -134,4 +134,15 @@ async function contactMessage(msg) {
   return deliver({ to: msg.email, subject: ackSubject, html: layout(msg.lang, ackSubject, `<p>${c.contactAck(e(String(msg.name).slice(0, 60)))}</p>`), text: ackSubject, tag: 'contact-ack' });
 }
 
-module.exports = { deliver, listOutbox, orderConfirmation, orderAdminNotification, orderShipped, contactMessage, layout, siteUrl };
+/** The Élys Letter : e-mail de confirmation d'inscription (double consentement). */
+async function newsletterConfirm(entry) {
+  const fr = entry.lang !== 'en';
+  const base = siteUrl();
+  const confirm = `${base}/api/newsletter/confirm?token=${encodeURIComponent(entry.token)}`;
+  const unsub = `${base}/api/newsletter/unsubscribe?token=${encodeURIComponent(entry.token)}`;
+  const subject = fr ? 'Confirmez votre inscription à The Élys Letter' : 'Confirm your subscription to The Élys Letter';
+  const inner = `<p>${fr ? 'Merci de votre intérêt pour MAISON ÉLYS. Pour recevoir The Élys Letter (nouvelles collections, inspirations, art de vivre), confirmez votre adresse :' : 'Thank you for your interest in MAISON ÉLYS. To receive The Élys Letter (new collections, inspiration, the art of living), please confirm your address:'}</p>${button(confirm, fr ? 'Confirmer mon inscription' : 'Confirm my subscription')}<p style="font-size:12px;color:#8a7766">${fr ? 'Vous n’êtes pas à l’origine de cette demande ? Ignorez ce message : aucune inscription ne sera enregistrée.' : 'Didn’t request this? Simply ignore this message: no subscription will be recorded.'} <a href="${e(unsub)}" style="color:#8a7766">${fr ? 'Se désinscrire' : 'Unsubscribe'}</a></p>`;
+  return deliver({ to: entry.email, subject, html: layout(entry.lang, subject, inner), text: `${subject}\n${confirm}`, tag: 'newsletter-confirm' });
+}
+
+module.exports = { deliver, listOutbox, orderConfirmation, orderAdminNotification, orderShipped, contactMessage, newsletterConfirm, layout, siteUrl };

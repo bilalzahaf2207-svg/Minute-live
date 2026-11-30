@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ELYSÉA — Smart Vanity Collection
+ * MAISON ÉLYS — Beauty deserves a place.
  * ----------------------------------------------------------------
  * Serveur Node natif : rendu HTML côté serveur (FR/EN), API e-commerce,
  * paiement Stripe Checkout, administration. Une seule dépendance : three.
@@ -29,14 +29,23 @@ function sitemap(req) {
   const lastmod = (p.updatedAt || new Date().toISOString()).slice(0, 10);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const legalFilled = (pg) => !['legalNotice', 'terms', 'privacy'].includes(pg) || settings.legal?.[pg]?.fr;
-  const urls = i18n.INDEXABLE.filter(legalFilled).map((pg) => {
+  const deliveryOk = (pg) => pg !== 'delivery' || settings.shipping?.configured;
+  const urls = i18n.INDEXABLE.filter(legalFilled).filter(deliveryOk).map((pg) => {
     const alts = i18n.LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${o}${i18n.url(pg, l)}"/>`).join('');
     return i18n.LANGS.map((l) => {
       const imgs = pg === 'product' ? p.gallery.slice(0, 12).map((g) => `<image:image><image:loc>${o}${g.src}-${g.widths[g.widths.length - 1]}.${g.formats.includes('jpg') ? 'jpg' : g.formats[0]}</image:loc><image:title>${esc(i18n.L(g.alt, l))}</image:title></image:image>`).join('') : '';
       return `<url><loc>${o}${i18n.url(pg, l)}</loc>${alts}<lastmod>${lastmod}</lastmod><changefreq>${pg === 'product' ? 'weekly' : 'monthly'}</changefreq><priority>${pg === 'home' ? '1.0' : pg === 'product' ? '0.9' : pg === 'colors' ? '0.8' : '0.6'}</priority>${imgs}</url>`;
     }).join('');
   }).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`;
+  // collections publiées (avec au moins un produit) et articles du Journal
+  const cols = (store.get('collections').collections || []).filter((c) => c.slug === p.collection);
+  const arts = (store.get('journal').articles || []).filter((x) => x.published);
+  const dyn = (pathFor, items) => items.map((it) => {
+    const alts = i18n.LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${o}${pathFor(it.slug, l)}"/>`).join('');
+    return i18n.LANGS.map((l) => `<url><loc>${o}${pathFor(it.slug, l)}</loc>${alts}<lastmod>${(it.date || lastmod).slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join('');
+  }).join('');
+  const extra = dyn(i18n.collectionUrl, cols) + dyn(i18n.articleUrl, arts);
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}${extra}</urlset>`;
 }
 
 async function route(req, res) {
@@ -70,8 +79,12 @@ async function route(req, res) {
     return send(req, res, 404, 'Not found', 'text/plain');
   }
 
+  // anciennes adresses (301, conserve le référencement et les liens partagés)
+  const legacy = i18n.LEGACY[p.replace(/\/$/, '')];
+  if (legacy) return redirect(res, legacy + (u.search || ''), 301);
+
   // Pages
-  const m = i18n.match(p);
+  const m = i18n.match(p) || i18n.matchDynamic(p);
   if (m) {
     const nonce = crypto.randomBytes(16).toString('base64');
     securityHeaders(res, nonce);
@@ -95,9 +108,19 @@ async function route(req, res) {
         break;
       }
       case 'legalNotice': case 'terms': case 'privacy': html = pages.legal(ctx, m.page); break;
+      case 'cookies': html = pages.cookies(ctx); break;
+      case 'delivery': html = pages.delivery(ctx); break;
+      case 'collections': html = pages.collections(ctx); break;
+      case 'beauty': case 'furniture': case 'decor': html = pages.universe(ctx, m.page); break;
+      case 'collection': html = pages.collection(ctx, m.slug); break;
+      case 'story': html = pages.story(ctx); break;
+      case 'journal': html = pages.journal(ctx, q.get('categorie') || q.get('category') || ''); break;
+      case 'article': html = pages.article(ctx, m.slug); break;
+      case 'search': html = pages.search(ctx, q.get('q') || ''); break;
       default: html = pages.notFound(ctx);
     }
-    const priv = ['cart', 'checkout', 'confirmation'].includes(m.page);
+    const priv = ['cart', 'checkout', 'confirmation', 'search'].includes(m.page);
+    if (html && html.__status) return send(req, res, html.__status, html.html, 'text/html; charset=utf-8', { 'Cache-Control': 'no-store' });
     return send(req, res, 200, html, 'text/html; charset=utf-8', { 'Cache-Control': priv ? 'no-store' : 'public, max-age=0, must-revalidate', 'Content-Language': m.lang });
   }
 
@@ -133,7 +156,7 @@ function previewGate(req, res) {
   const a = crypto.createHash('sha256').update(given).digest();
   const b = crypto.createHash('sha256').update(pw).digest();
   if (crypto.timingSafeEqual(a, b)) return true;
-  res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="ELYSEA - apercu prive", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="MAISON ELYS - apercu prive", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end('Aperçu privé — accès protégé.');
   return false;
 }
@@ -154,7 +177,7 @@ const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   server.listen(config.port, () => {
-    console.log(`ELYSÉA — http://localhost:${config.port}  (paiement : ${require('./src/payments').paymentMode()}, e-mails : ${config.mail.provider})`);
+    console.log(`MAISON ÉLYS — http://localhost:${config.port}  (paiement : ${require('./src/payments').paymentMode()}, e-mails : ${config.mail.provider})`);
     if (!config.isProd && !process.env.ADMIN_PASSWORD) console.log('Admin : /admin — mot de passe de développement « elysea-admin » (définissez ADMIN_PASSWORD en production).');
     if (config.isProd && !config.admin.password) console.warn('⚠ ADMIN_PASSWORD non défini : l’administration est désactivée.');
   });

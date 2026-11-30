@@ -24,7 +24,7 @@ function watch(page) {
   return errors;
 }
 
-const PAGES = ['/fr/', '/fr/coiffeuse-elysea', '/fr/conception', '/fr/matieres-et-finitions', '/fr/inspiration', '/fr/contact', '/fr/panier', '/en/', '/en/elysea-vanity'];
+const PAGES = ['/fr/', '/fr/collections', '/fr/collections/elys-beauty', '/fr/collections/elys-seating', '/fr/beaute', '/fr/notre-histoire', '/fr/journal', '/fr/recherche?q=velours', '/fr/livraison-et-retours', '/fr/cookies', '/en/our-story', '/fr/elys-nest', '/fr/conception', '/fr/matieres-et-finitions', '/fr/inspiration', '/fr/contact', '/fr/panier', '/en/', '/en/elys-nest'];
 
 await step('pages : aucune erreur console, un seul h1, images avec alt, boutons nommés', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -53,14 +53,14 @@ await step('parcours d’achat complet (démonstration) : fiche → panier → c
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const errors = watch(page);
-  await page.goto(s.base + '/fr/coiffeuse-elysea', { waitUntil: 'networkidle' });
+  await page.goto(s.base + '/fr/elys-nest', { waitUntil: 'networkidle' });
   await page.click('[data-thumb="3"]');
   assert.equal(await page.getAttribute('[data-slide="3"]', 'aria-hidden'), 'false');
   await page.click('[data-qty-inc]');
   await page.click('[data-add]');
   await page.waitForSelector('[data-drawer]:not([hidden]) .cart-line');
   assert.equal(await page.textContent('[data-cart-count]'), '2');
-  assert.match(await page.textContent('[data-cart-lines]'), /Coiffeuse ELYSÉA/);
+  assert.match(await page.textContent('[data-cart-lines]'), /ÉLYS NEST/);
   assert.match(await page.textContent('[data-cart-foot]'), /1\s180\s€/);
   await page.click('[data-drawer] [data-dec]');
   await page.waitForFunction(() => document.querySelector('[data-cart-count]').textContent === '1');
@@ -130,7 +130,7 @@ await step('admin : connexion, modification du prix, répercussion sur la fiche 
   await page.fill('[name=price]', '720'); await page.click('#save');
   await page.waitForSelector('.a-toast');
   const prod = await browser.newPage();
-  await prod.goto(s.base + '/fr/coiffeuse-elysea');
+  await prod.goto(s.base + '/fr/elys-nest');
   assert.match(await prod.textContent('[data-price-now]'), /720\s€/);
   await prod.close();
   await page.goto(s.base + '/admin#orders'); await page.waitForSelector('tr.click');
@@ -155,7 +155,7 @@ await step('mobile : pas de débordement horizontal, menu, barre d’achat', asy
   await page.waitForSelector('[data-menu]:not([hidden])');
   await page.click('[data-menu-close]');
   await page.waitForSelector('[data-menu]', { state: 'hidden' });
-  await page.goto(s.base + '/fr/coiffeuse-elysea', { waitUntil: 'networkidle' });
+  await page.goto(s.base + '/fr/elys-nest', { waitUntil: 'networkidle' });
   assert.equal(await page.evaluate(() => document.querySelector('[data-sticky-buy]').classList.contains('is-visible')), false);
   await page.evaluate(() => scrollTo(0, 2600)); await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => document.querySelector('[data-sticky-buy]').classList.contains('is-visible')), true);
@@ -173,11 +173,11 @@ await step('changement de langue : FR → EN sur la page équivalente', async ()
 await step('panier : modification de quantité, suppression, total recalculé', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = watch(page);
-  await page.goto(s.base + '/fr/coiffeuse-elysea?coloris=vert-sauge', { waitUntil: 'networkidle' });
+  await page.goto(s.base + '/fr/elys-nest?coloris=vert-sauge', { waitUntil: 'networkidle' });
   assert.equal(await page.textContent('[data-variant-name]'), 'Vert sauge');
   await page.click('[data-add]');
   await page.waitForSelector('[data-drawer]:not([hidden]) .cart-line');
-  await page.goto(s.base + '/fr/coiffeuse-elysea?coloris=bordeaux', { waitUntil: 'networkidle' });
+  await page.goto(s.base + '/fr/elys-nest?coloris=bordeaux', { waitUntil: 'networkidle' });
   await page.click('[data-add]');
   await page.waitForFunction(() => document.querySelectorAll('[data-drawer] .cart-line').length === 2);
   await page.goto(s.base + '/fr/panier', { waitUntil: 'networkidle' });
@@ -227,6 +227,41 @@ await step('accueil : séquence cinématique (images chargées et avancement au 
   await page.close();
 });
 
+await step('MAISON ÉLYS : The Élys Letter, tri du catalogue, menu mobile, recherche', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = watch(page);
+  await page.goto(s.base + '/fr/', { waitUntil: 'networkidle' });
+  const form = page.locator('#letter [data-newsletter]');
+  await form.locator('input[name=email]').fill('visiteur@example.com');
+  await form.locator('button[type=submit]').click();
+  assert.match(await form.locator('[data-letter-status]').textContent(), /case de consentement/, 'consentement exigé');
+  await form.locator('input[name=consent]').check();
+  await form.locator('button[type=submit]').click();
+  await page.waitForFunction(() => /confirmation/.test(document.querySelector('#letter [data-letter-status]').textContent));
+  // catalogue : filtre et tri
+  await page.goto(s.base + '/fr/collections/elys-beauty', { waitUntil: 'networkidle' });
+  await page.click('[data-filter="stripes"]');
+  assert.match(await page.textContent('[data-count]'), /^3 /);
+  await page.click('[data-filter="all"]');
+  await page.selectOption('[data-sort]', 'name');
+  const names = await page.$$eval('[data-grid] > li', (els) => els.map((x) => x.dataset.name));
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)));
+  // recherche depuis l'en-tête
+  await page.click('.header-actions a[href="/fr/recherche"]');
+  await page.fill('#search-q', 'bleu nuit'); await page.press('#search-q', 'Enter');
+  await page.waitForSelector('.search-results');
+  assert.match(await page.textContent('.search-results'), /ÉLYS NEST — Bleu nuit/);
+  assert.deepEqual(errors, []);
+  await page.close();
+  const m = await browser.newPage({ ...devices['iPhone 13'] });
+  await m.goto(s.base + '/fr/', { waitUntil: 'networkidle' });
+  await m.tap('[data-menu-open]');
+  await m.waitForSelector('[data-menu]:not([hidden])');
+  for (const label of ['Collections', 'Beauté', 'Mobilier', 'Décoration', 'Notre histoire', 'Journal']) assert.ok(await m.locator('[data-menu] nav a', { hasText: label }).count(), label);
+  assert.equal(await m.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await m.close();
+});
+
 /* ------------------------------------------------------------------ */
 /* Showroom 3D (WebGL logiciel SwiftShader)                            */
 /* ------------------------------------------------------------------ */
@@ -238,7 +273,7 @@ async function openShowroom(opts) {
   const page = await glBrowser.newPage(opts);
   page.setDefaultTimeout(120000);
   const errors = watch(page);
-  await page.goto(s.base + '/fr/coiffeuse-elysea', { waitUntil: 'networkidle' });
+  await page.goto(s.base + '/fr/elys-nest', { waitUntil: 'networkidle' });
   await page.locator('#viewer').scrollIntoViewIfNeeded();
   return { page, errors };
 }
@@ -378,7 +413,7 @@ await step('3D indisponible : repli élégant (image fixe + message), aucune err
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
   const errors = watch(page);
-  await page.goto(s.base + '/fr/coiffeuse-elysea', { waitUntil: 'networkidle' });
+  await page.goto(s.base + '/fr/elys-nest', { waitUntil: 'networkidle' });
   await page.click('[data-viewer-start]');
   await page.waitForSelector('[data-viewer-fallback]:not([hidden])');
   assert.ok(await page.locator('.viewer-poster img').isVisible());

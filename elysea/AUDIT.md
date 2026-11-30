@@ -93,6 +93,56 @@ Bibliothèques GSAP et React Three Fiber **non ajoutées** : le site est rendu c
 - mobile : démarrage au toucher, double-tap, cibles tactiles, aucun débordement ;
 - repli sans WebGL.
 
+## 1 quater. Transformation en MAISON ÉLYS
+
+### Diagnostic (avant intervention)
+
+**Socle conservé et réutilisé :**
+- serveur Node natif, rendu côté serveur ;
+- stockage JSON (`store.get/set/update`) ;
+- i18n FR/EN ;
+- catalogue, panier et commande (Stripe Checkout, webhook signé) ;
+- e-mails (Resend ou boîte d'envoi) ;
+- admin complet : produit, prix, stock, coloris, commandes, textes, FAQ, réglages ;
+- showroom 3D ;
+- tests.
+
+**Absents :**
+- collections, univers et pages de marque ;
+- Journal, recherche, newsletter ;
+- politique de cookies ;
+- page livraison et retours ;
+- compte client et favoris.
+
+**Non conforme à la règle « aucun faux paiement » :** le mode de paiement de démonstration était actif en production (`ALLOW_DEMO_PAYMENTS=1`).
+
+### Réalisé
+
+| Domaine | Changement |
+|---|---|
+| Marque | ELYSÉA devient **MAISON ÉLYS** (maison) et **ÉLYS NEST** (produit). La signature *Beauty deserves a place.* figure partout. Un générateur `tools/brand.mjs` produit 13 SVG et 5 PNG : logo principal, horizontal, compact, monogramme ME (clair et foncé), favicon, icône d'application, réseaux sociaux. Voir `BRAND.md`. |
+| Design system | Palette officielle (ivoire, sable, moka, bordeaux, espresso) en variables CSS. Polices Cormorant Garamond et Manrope auto-hébergées. Boutons, sur-titres et focus harmonisés. |
+| Navigation | En-tête : Collections, Beauté, Mobilier, Décoration, mot-symbole centré, puis Notre histoire, Journal, recherche, langue et panier. Menu mobile dédié avec recherche, service client et livraison. Pied de page premium : The Élys Letter, 4 colonnes, informations vendeur affichées seulement si elles sont renseignées. |
+| Architecture | 5 collections dans `content/collections.json` et 3 univers. Nouvelles pages : notre histoire, Journal (catégories et articles), recherche, livraison et retours, cookies. ÉLYS NEST est à `/fr/elys-nest`, avec une redirection 301 depuis les anciennes adresses (coloris conservé). |
+| Catalogue | Grille des finitions réelles (prix TTC, stock), filtres Unis / Rayures / Motif, tri par prix ou par nom. **Aucun faux produit** : une collection vide est « en préparation », non indexée, avec une invitation à la newsletter. |
+| Accueil | Hero, collection signature, ÉLYS NEST, séquence mécanique, l'expérience (5 piliers), collections, art de vivre, histoire, The Élys Letter. |
+| Newsletter | `/api/newsletter` avec double consentement : e-mail de confirmation, lien de confirmation et de désinscription, pot de miel, limitation de débit. Vue admin « The Élys Letter » avec export CSV des seuls abonnés confirmés ; les jetons ne sont jamais exposés. |
+| Commerce | Paiement de démonstration **désactivé en production**. Sans clés Stripe, la commande affiche clairement que le paiement en ligne n'est pas encore activé, et l'API refuse toute commande non payable. Prix affichés TTC. Droits légaux exacts : rétractation de 14 jours (L221-18), garantie de conformité (L217-3), vices cachés (art. 1641 C. civ.). |
+| SEO | Titres et descriptions orientés coiffeuse design, avec miroir, gain de place, mobilier beauté. Plan du site enrichi (collections publiées, articles). JSON-LD : CollectionPage, AboutPage, Article, BreadcrumbList. Recherche et pages vides en `noindex`. |
+
+### À valider ou à fournir (rien n'a été inventé)
+| Élément | État |
+|---|---|
+| Raison sociale, adresse, SIREN, TVA, e-mail de contact | Champs vides dans Admin → Paramètres ; affichés automatiquement dès qu'ils sont saisis |
+| Mentions légales, CGV, confidentialité | Vides : pages en `noindex` avec message d'attente. **Obligatoires avant la vente** |
+| Zones, tarifs et délais de livraison ; politique de retour ; garantie commerciale | Valeurs d'exemple non activées (`shipping.configured = false`) |
+| Clés Stripe (paiement réel) et Resend (envoi des e-mails, dont la confirmation newsletter) | Non configurées : paiement indisponible, e-mails conservés dans la boîte d'envoi de l'admin |
+| Compte client, favoris | Non développés : la commande se fait sans compte (aucun faux bouton affiché) |
+| Mesure d'audience (GA4) | Non activée : aucun traceur. À brancher derrière un bandeau de consentement le jour où un identifiant est fourni |
+| Produits des collections Seating, Living, Objects, Signature | À créer dans le catalogue quand ils existeront |
+| Articles du Journal | À rédiger : structure prête dans `content/journal.json` |
+| Photographies réelles, modèle GLB fabricant | Les visuels actuels sont des images de synthèse signalées comme telles |
+
 ## 2. Feuille de route restante (non bloquante)
 
 - **P1 — Photos réelles** en intérieur (les mises en situation sont des images de synthèse, signalées comme telles).

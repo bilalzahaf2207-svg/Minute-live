@@ -1,0 +1,10 @@
+{
+  "categories": [
+    { "slug": "interior-design", "name": { "fr": "Architecture intérieure", "en": "Interior Design" } },
+    { "slug": "beauty-spaces", "name": { "fr": "Espaces beauté", "en": "Beauty Spaces" } },
+    { "slug": "home-inspiration", "name": { "fr": "Inspiration maison", "en": "Home Inspiration" } },
+    { "slug": "materials-details", "name": { "fr": "Matières et détails", "en": "Materials & Details" } },
+    { "slug": "lifestyle", "name": { "fr": "Art de vivre", "en": "Lifestyle" } }
+  ],
+  "articles": []
+}

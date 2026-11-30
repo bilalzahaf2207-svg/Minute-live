@@ -1,4 +1,4 @@
-# ELYSÉA — Smart Vanity Collection
+# MAISON ÉLYS — Beauty deserves a place
 
 Boutique e-commerce premium dédiée à la coiffeuse cylindrique ELYSÉA : miroir rabattable,
 rangement intérieur et pouf demi-lune intégré. Site bilingue (FR/EN), expérience 3D
