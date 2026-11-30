@@ -290,5 +290,6 @@ document.querySelectorAll('[data-sortable]').forEach((box) => {
     const key = { 'price-asc': (a, b) => a.dataset.price - b.dataset.price, 'price-desc': (a, b) => b.dataset.price - a.dataset.price, name: (a, b) => a.dataset.name.localeCompare(b.dataset.name) }[v] || ((a, b) => a.dataset.order - b.dataset.order);
     [...items].sort(key).forEach((li) => grid.appendChild(li));
   });
-  box.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setTimeout(refresh)));
+  // écouteur ajouté après celui du filtre : le compteur suit immédiatement
+  box.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', refresh));
 });
